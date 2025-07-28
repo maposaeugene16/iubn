@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Video, Users, ShoppingCart, Briefcase, TrendingUp } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Video, Users, ShoppingCart, Briefcase, TrendingUp, ArrowRight } from "lucide-react";
 
 const Services = () => {
   const services = [
@@ -8,73 +9,112 @@ const Services = () => {
       icon: Video,
       title: "Video Conferencing",
       description: "Connect with mentors and peers globally through our advanced video platform with real-time collaboration tools.",
-      color: "bg-gradient-primary"
+      color: "bg-gradient-primary",
+      features: ["HD Video Quality", "Screen Sharing", "Recording", "Global Connectivity"]
     },
     {
       icon: Users,
       title: "Mentorship & Club Formation",
       description: "Join exclusive business clubs and get paired with experienced mentors who understand your industry and goals.",
-      color: "bg-gradient-gold"
+      color: "bg-gradient-gold",
+      features: ["AI-Powered Matching", "Industry Experts", "Group Sessions", "Personal Guidance"]
     },
     {
       icon: ShoppingCart,
       title: "International Sourcing",
       description: "Access global suppliers and manufacturers to source products and materials for your business at competitive rates.",
-      color: "bg-gradient-primary"
+      color: "bg-gradient-primary",
+      features: ["Verified Suppliers", "Quality Assurance", "Competitive Pricing", "Global Network"]
     },
     {
       icon: Briefcase,
       title: "E-commerce Marketplace",
       description: "Launch your products on our global marketplace and reach customers across 150+ countries worldwide.",
-      color: "bg-gradient-gold"
+      color: "bg-gradient-gold",
+      features: ["Global Reach", "Payment Integration", "Marketing Tools", "Analytics Dashboard"]
     },
     {
       icon: TrendingUp,
       title: "Equity Fundraising",
       description: "Connect with investors and raise capital through our collaboration platform with built-in pitch tools.",
-      color: "bg-gradient-primary"
+      color: "bg-gradient-primary",
+      features: ["Investor Network", "Pitch Deck Builder", "Due Diligence", "Legal Support"]
     }
   ];
 
   return (
-    <section id="services" className="py-20 bg-muted/30">
+    <section id="services" className="py-12 lg:py-20 bg-muted/30">
       <div className="container mx-auto px-4">
-        <div className="text-center space-y-4 mb-16">
+        <div className="text-center space-y-4 mb-12 lg:mb-16">
           <div className="inline-flex items-center px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
             <span className="text-primary text-sm font-medium">Our Services</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">
             Everything You Need to <span className="bg-gradient-gold bg-clip-text text-transparent">Scale Globally</span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+          <p className="text-lg lg:text-xl text-muted-foreground max-w-3xl mx-auto">
             From ideation to IPO, we provide comprehensive support for student entrepreneurs 
             ready to make their mark on the global stage.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-12 lg:mb-16">
           {services.map((service, index) => {
             const IconComponent = service.icon;
             return (
-              <Card key={index} className="group hover:shadow-elegant transition-all duration-300 border-border/50 hover:border-primary/30">
-                <CardContent className="p-8 space-y-4">
-                  <div className={`w-16 h-16 rounded-2xl ${service.color} flex items-center justify-center shadow-premium group-hover:scale-110 transition-transform duration-300`}>
-                    <IconComponent className="h-8 w-8 text-white" />
+              <Dialog key={index}>
+                <DialogTrigger asChild>
+                  <Card className="group hover:shadow-elegant transition-all duration-300 border-border/50 hover:border-primary/30 cursor-pointer transform hover:scale-105">
+                    <CardContent className="p-6 lg:p-8 space-y-4">
+                      <div className={`w-12 lg:w-16 h-12 lg:h-16 rounded-2xl ${service.color} flex items-center justify-center shadow-premium group-hover:scale-110 transition-transform duration-300`}>
+                        <IconComponent className="h-6 lg:h-8 w-6 lg:w-8 text-white" />
+                      </div>
+                      <h3 className="text-lg lg:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
+                        {service.title}
+                      </h3>
+                      <p className="text-sm lg:text-base text-muted-foreground leading-relaxed">
+                        {service.description}
+                      </p>
+                      <div className="flex items-center text-primary font-medium text-sm">
+                        Learn More <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center space-x-3">
+                      <div className={`w-10 h-10 rounded-xl ${service.color} flex items-center justify-center`}>
+                        <IconComponent className="h-5 w-5 text-white" />
+                      </div>
+                      <span>{service.title}</span>
+                    </DialogTitle>
+                    <DialogDescription>
+                      {service.description}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-foreground">Key Features:</h4>
+                    <ul className="space-y-2">
+                      {service.features.map((feature, idx) => (
+                        <li key={idx} className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-primary rounded-full"></div>
+                          <span className="text-sm text-muted-foreground">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button className="w-full bg-gradient-primary hover:opacity-90 text-white">
+                      Get Started
+                    </Button>
                   </div>
-                  <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                    {service.title}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {service.description}
-                  </p>
-                </CardContent>
-              </Card>
+                </DialogContent>
+              </Dialog>
             );
           })}
         </div>
 
         <div className="text-center">
-          <Button size="lg" className="bg-gradient-primary hover:opacity-90 text-white shadow-premium">
+          <Button size="lg" className="bg-gradient-primary hover:opacity-90 text-white shadow-premium transform hover:scale-105 transition-all duration-300">
             Explore All Services
           </Button>
         </div>
