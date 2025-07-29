@@ -1,9 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ArrowRight, Play, Globe, Users, TrendingUp, Award } from "lucide-react";
+import { useState } from "react";
 import heroImage from "@/assets/hero-global.jpg";
+import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
 const Hero = () => {
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  
   const handleGetStarted = () => {
     document.querySelector('#courses')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -50,9 +54,10 @@ const Hero = () => {
                       size="lg" 
                       variant="outline" 
                       className="border-primary text-primary hover:bg-primary hover:text-white group transform hover:scale-105 transition-all duration-300"
+                      onClick={() => setShowUpgrade(true)}
                     >
                       <Play className="mr-2 h-5 w-5" />
-                      Watch Demo
+                      Get Premium
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-2xl">
@@ -127,6 +132,8 @@ const Hero = () => {
           </div>
         </div>
       </div>
+      
+      <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
     </section>
   );
 };

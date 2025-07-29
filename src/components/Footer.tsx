@@ -1,7 +1,16 @@
 import { Button } from "@/components/ui/button";
 import iubnLogo from "@/assets/iubn-logo.png";
+import { useState } from "react";
+import LoginModal from "./LoginModal";
+import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
 const Footer = () => {
+  const [showLogin, setShowLogin] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+
+  const handleNavClick = (href: string) => {
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+  };
   return (
     <footer className="bg-background border-t border-border">
       <div className="container mx-auto px-4 py-12 lg:py-16">
@@ -40,31 +49,31 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Services</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">Video Conferencing</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Mentorship</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">International Sourcing</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">E-commerce Marketplace</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Equity Fundraising</a></li>
+              <li><button onClick={() => handleNavClick('#services')} className="hover:text-primary transition-colors text-left">Video Conferencing</button></li>
+              <li><button onClick={() => handleNavClick('#services')} className="hover:text-primary transition-colors text-left">Mentorship</button></li>
+              <li><button onClick={() => handleNavClick('#services')} className="hover:text-primary transition-colors text-left">International Sourcing</button></li>
+              <li><button onClick={() => handleNavClick('#services')} className="hover:text-primary transition-colors text-left">E-commerce Marketplace</button></li>
+              <li><button onClick={() => handleNavClick('#services')} className="hover:text-primary transition-colors text-left">Equity Fundraising</button></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold text-foreground mb-4">Courses</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">Basic Business Skills</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Investment Courses</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Digital Ventures</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">One-on-One Support</a></li>
+              <li><button onClick={() => handleNavClick('#courses')} className="hover:text-primary transition-colors text-left">Basic Business Skills</button></li>
+              <li><button onClick={() => setShowUpgrade(true)} className="hover:text-primary transition-colors text-left">Investment Courses</button></li>
+              <li><button onClick={() => setShowUpgrade(true)} className="hover:text-primary transition-colors text-left">Digital Ventures</button></li>
+              <li><button onClick={() => handleNavClick('#courses')} className="hover:text-primary transition-colors text-left">One-on-One Support</button></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-semibold text-foreground mb-4">Company</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
+              <li><button onClick={() => handleNavClick('#about')} className="hover:text-primary transition-colors text-left">About Us</button></li>
+              <li><button onClick={() => handleNavClick('#contact')} className="hover:text-primary transition-colors text-left">Contact</button></li>
+              <li><button onClick={() => setShowLogin(true)} className="hover:text-primary transition-colors text-left">Privacy Policy</button></li>
+              <li><button onClick={() => setShowLogin(true)} className="hover:text-primary transition-colors text-left">Terms of Service</button></li>
             </ul>
           </div>
         </div>
@@ -74,12 +83,15 @@ const Footer = () => {
             &copy; 2024 IUBN Global Connect. All rights reserved. Proudly serving entrepreneurs in Zimbabwe and worldwide.
           </p>
           <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-            <a href="#" className="hover:text-primary transition-colors">Privacy</a>
-            <a href="#" className="hover:text-primary transition-colors">Terms</a>
-            <a href="#" className="hover:text-primary transition-colors">Support</a>
+            <button onClick={() => setShowLogin(true)} className="hover:text-primary transition-colors">Privacy</button>
+            <button onClick={() => setShowLogin(true)} className="hover:text-primary transition-colors">Terms</button>
+            <button onClick={() => handleNavClick('#contact')} className="hover:text-primary transition-colors">Support</button>
           </div>
         </div>
       </div>
+      
+      <LoginModal open={showLogin} onOpenChange={setShowLogin} />
+      <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
     </footer>
   );
 };

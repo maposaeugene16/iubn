@@ -4,8 +4,30 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Mail, Phone, Clock, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const Contact = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    // Simulate form submission
+    setTimeout(() => {
+      setIsSubmitting(false);
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for reaching out. We'll get back to you within 24 hours.",
+      });
+      
+      // Reset form
+      const form = e.target as HTMLFormElement;
+      form.reset();
+    }, 2000);
+  };
   return (
     <section id="contact" className="py-12 lg:py-20 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -91,26 +113,26 @@ const Contact = () => {
           <Card className="border-border/50">
             <CardContent className="p-6 lg:p-8">
               <h3 className="text-xl lg:text-2xl font-bold text-foreground mb-6">Send us a Message</h3>
-              <form className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">First Name</label>
-                    <Input placeholder="John" className="border-border/50 focus:border-primary" />
+                    <Input placeholder="John" className="border-border/50 focus:border-primary" required />
                   </div>
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
-                    <Input placeholder="Doe" className="border-border/50 focus:border-primary" />
+                    <Input placeholder="Doe" className="border-border/50 focus:border-primary" required />
                   </div>
                 </div>
 
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Email</label>
-                  <Input type="email" placeholder="john@example.com" className="border-border/50 focus:border-primary" />
+                  <Input type="email" placeholder="john@example.com" className="border-border/50 focus:border-primary" required />
                 </div>
 
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Business Valuation</label>
-                  <select className="w-full p-3 border border-border/50 rounded-md focus:border-primary focus:outline-none bg-background">
+                  <select className="w-full p-3 border border-border/50 rounded-md focus:border-primary focus:outline-none bg-background" required>
                     <option value="">Select your business tier</option>
                     <option value="basic">≤ $500 (Basic Tier)</option>
                     <option value="premium">&gt; $500 (Premium Tier)</option>
@@ -123,12 +145,17 @@ const Contact = () => {
                   <Textarea 
                     placeholder="Tell us about your business and how we can help..."
                     className="border-border/50 focus:border-primary min-h-32"
+                    required
                   />
                 </div>
 
-                <Button className="w-full bg-gradient-primary hover:opacity-90 text-white shadow-premium">
+                <Button 
+                  type="submit"
+                  className="w-full bg-gradient-primary hover:opacity-90 text-white shadow-premium"
+                  disabled={isSubmitting}
+                >
                   <Send className="mr-2 h-4 w-4" />
-                  Send Message
+                  {isSubmitting ? "Sending..." : "Send Message"}
                 </Button>
               </form>
             </CardContent>

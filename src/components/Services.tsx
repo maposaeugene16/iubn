@@ -2,8 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Video, Users, ShoppingCart, Briefcase, TrendingUp, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
 const Services = () => {
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const services = [
     {
       icon: Video,
@@ -103,7 +106,10 @@ const Services = () => {
                         </li>
                       ))}
                     </ul>
-                    <Button className="w-full bg-gradient-primary hover:opacity-90 text-white">
+                    <Button 
+                      className="w-full bg-gradient-primary hover:opacity-90 text-white"
+                      onClick={() => setShowUpgrade(true)}
+                    >
                       Get Started
                     </Button>
                   </div>
@@ -114,11 +120,17 @@ const Services = () => {
         </div>
 
         <div className="text-center">
-          <Button size="lg" className="bg-gradient-primary hover:opacity-90 text-white shadow-premium transform hover:scale-105 transition-all duration-300">
+          <Button 
+            size="lg" 
+            className="bg-gradient-primary hover:opacity-90 text-white shadow-premium transform hover:scale-105 transition-all duration-300"
+            onClick={() => setShowUpgrade(true)}
+          >
             Explore All Services
           </Button>
         </div>
       </div>
+      
+      <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
     </section>
   );
 };

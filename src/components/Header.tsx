@@ -3,9 +3,13 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import iubnLogo from "@/assets/iubn-logo.png";
+import LoginModal from "./LoginModal";
+import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
 
   const navigation = [
     { name: "Services", href: "#services" },
@@ -48,10 +52,17 @@ const Header = () => {
           </nav>
 
           <div className="flex items-center space-x-3">
-            <Button variant="ghost" className="hidden md:inline-flex hover:bg-primary/10">
+            <Button 
+              variant="ghost" 
+              className="hidden md:inline-flex hover:bg-primary/10"
+              onClick={() => setShowLogin(true)}
+            >
               Login
             </Button>
-            <Button className="bg-gradient-gold hover:opacity-90 text-foreground font-medium shadow-gold hidden sm:inline-flex">
+            <Button 
+              className="bg-gradient-gold hover:opacity-90 text-foreground font-medium shadow-gold hidden sm:inline-flex"
+              onClick={() => setShowUpgrade(true)}
+            >
               Get Started
             </Button>
             
@@ -89,10 +100,23 @@ const Header = () => {
                   </nav>
                   
                   <div className="flex flex-col space-y-3 pt-6 border-t border-border">
-                    <Button variant="outline" className="w-full">
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => {
+                        setIsOpen(false);
+                        setShowLogin(true);
+                      }}
+                    >
                       Login
                     </Button>
-                    <Button className="w-full bg-gradient-gold hover:opacity-90 text-foreground">
+                    <Button 
+                      className="w-full bg-gradient-gold hover:opacity-90 text-foreground"
+                      onClick={() => {
+                        setIsOpen(false);
+                        setShowUpgrade(true);
+                      }}
+                    >
                       Get Started
                     </Button>
                   </div>
@@ -102,6 +126,9 @@ const Header = () => {
           </div>
         </div>
       </div>
+      
+      <LoginModal open={showLogin} onOpenChange={setShowLogin} />
+      <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
     </header>
   );
 };
