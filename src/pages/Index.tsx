@@ -1,11 +1,34 @@
+import { useAuth } from "@/hooks/useAuth";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import Courses from "@/components/Courses";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import Dashboard from "@/components/Dashboard";
 
 const Index = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Show dashboard for authenticated users
+  if (user) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <Dashboard />
+      </div>
+    );
+  }
+
+  // Show landing page for non-authenticated users
   return (
     <div className="min-h-screen bg-background">
       <Header />

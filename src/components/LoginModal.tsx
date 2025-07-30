@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Mail, Lock, Eye, EyeOff, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface LoginModalProps {
   open: boolean;
@@ -16,36 +17,85 @@ interface LoginModalProps {
 const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [signupData, setSignupData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    businessTier: ""
+  });
+  
   const { toast } = useToast();
+  const { signIn, signUp } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Simulate login
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const { error } = await signIn(loginEmail, loginPassword);
+      
+      if (error) {
+        toast({
+          title: "Login Failed",
+          description: error.message || "Invalid email or password.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
       toast({
         title: "Login Successful!",
         description: "Welcome back to IUBN Global Connect.",
       });
       onOpenChange(false);
-    }, 2000);
+    } catch (error: any) {
+      toast({
+        title: "Login Failed",
+        description: error.message || "An unexpected error occurred.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
-    // Simulate signup
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const { error } = await signUp(signupData.email, signupData.password, {
+        first_name: signupData.firstName,
+        last_name: signupData.lastName,
+        business_tier: signupData.businessTier
+      });
+      
+      if (error) {
+        toast({
+          title: "Signup Failed",
+          description: error.message || "Unable to create account.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
       toast({
         title: "Account Created!",
         description: "Welcome to IUBN Global Connect. Please check your email to verify your account.",
       });
       onOpenChange(false);
-    }, 2000);
+    } catch (error: any) {
+      toast({
+        title: "Signup Failed",
+        description: error.message || "An unexpected error occurred.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -89,6 +139,8 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                         type="email"
                         placeholder="your@email.com"
                         className="pl-10"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
                         required
                       />
                     </div>
@@ -98,13 +150,15 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                     <Label htmlFor="password">Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        className="pl-10 pr-10"
-                        required
-                      />
+                       <Input
+                         id="password"
+                         type={showPassword ? "text" : "password"}
+                         placeholder="••••••••"
+                         className="pl-10 pr-10"
+                         value={loginPassword}
+                         onChange={(e) => setLoginPassword(e.target.value)}
+                         required
+                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
@@ -153,19 +207,23 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName">First Name</Label>
-                      <Input
-                        id="firstName"
-                        placeholder="John"
-                        required
-                      />
+                       <Input
+                         id="firstName"
+                         placeholder="John"
+                         value={signupData.firstName}
+                         onChange={(e) => setSignupData({...signupData, firstName: e.target.value})}
+                         required
+                       />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="lastName">Last Name</Label>
-                      <Input
-                        id="lastName"
-                        placeholder="Doe"
-                        required
-                      />
+                       <Input
+                         id="lastName"
+                         placeholder="Doe"
+                         value={signupData.lastName}
+                         onChange={(e) => setSignupData({...signupData, lastName: e.target.value})}
+                         required
+                       />
                     </div>
                   </div>
                   
@@ -173,13 +231,15 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                     <Label htmlFor="signupEmail">Email</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="signupEmail"
-                        type="email"
-                        placeholder="your@email.com"
-                        className="pl-10"
-                        required
-                      />
+                       <Input
+                         id="signupEmail"
+                         type="email"
+                         placeholder="your@email.com"
+                         className="pl-10"
+                         value={signupData.email}
+                         onChange={(e) => setSignupData({...signupData, email: e.target.value})}
+                         required
+                       />
                     </div>
                   </div>
                   
@@ -187,13 +247,15 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                     <Label htmlFor="signupPassword">Password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="signupPassword"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        className="pl-10 pr-10"
-                        required
-                      />
+                       <Input
+                         id="signupPassword"
+                         type={showPassword ? "text" : "password"}
+                         placeholder="••••••••"
+                         className="pl-10 pr-10"
+                         value={signupData.password}
+                         onChange={(e) => setSignupData({...signupData, password: e.target.value})}
+                         required
+                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
@@ -210,11 +272,13 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                   
                   <div className="space-y-2">
                     <Label htmlFor="businessTier">Business Tier</Label>
-                    <select 
-                      id="businessTier"
-                      className="w-full p-3 border border-border rounded-md focus:border-primary focus:outline-none bg-background"
-                      required
-                    >
+                     <select 
+                       id="businessTier"
+                       className="w-full p-3 border border-border rounded-md focus:border-primary focus:outline-none bg-background"
+                       value={signupData.businessTier}
+                       onChange={(e) => setSignupData({...signupData, businessTier: e.target.value})}
+                       required
+                     >
                       <option value="">Select your business tier</option>
                       <option value="basic">≤ $500 (Basic Tier - Free)</option>
                       <option value="premium">&gt; $500 (Premium Tier)</option>

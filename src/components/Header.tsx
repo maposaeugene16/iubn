@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User, LogOut } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import iubnLogo from "@/assets/iubn-logo.png";
 import LoginModal from "./LoginModal";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
@@ -10,6 +11,7 @@ const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const { user, profile, signOut } = useAuth();
 
   const navigation = [
     { name: "Services", href: "#services" },
@@ -52,19 +54,40 @@ const Header = () => {
           </nav>
 
           <div className="flex items-center space-x-3">
-            <Button 
-              variant="ghost" 
-              className="hidden md:inline-flex hover:bg-primary/10"
-              onClick={() => setShowLogin(true)}
-            >
-              Login
-            </Button>
-            <Button 
-              className="bg-gradient-gold hover:opacity-90 text-foreground font-medium shadow-gold hidden sm:inline-flex"
-              onClick={() => setShowUpgrade(true)}
-            >
-              Get Started
-            </Button>
+            {user ? (
+              <>
+                <div className="hidden md:flex items-center space-x-2">
+                  <User className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm font-medium">
+                    {profile?.first_name || user.email?.split('@')[0]}
+                  </span>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  className="hidden md:inline-flex hover:bg-primary/10"
+                  onClick={() => signOut()}
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button 
+                  variant="ghost" 
+                  className="hidden md:inline-flex hover:bg-primary/10"
+                  onClick={() => setShowLogin(true)}
+                >
+                  Login
+                </Button>
+                <Button 
+                  className="bg-gradient-gold hover:opacity-90 text-foreground font-medium shadow-gold hidden sm:inline-flex"
+                  onClick={() => setShowUpgrade(true)}
+                >
+                  Get Started
+                </Button>
+              </>
+            )}
             
             {/* Mobile Menu */}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -100,25 +123,54 @@ const Header = () => {
                   </nav>
                   
                   <div className="flex flex-col space-y-3 pt-6 border-t border-border">
-                    <Button 
-                      variant="outline" 
-                      className="w-full"
-                      onClick={() => {
-                        setIsOpen(false);
-                        setShowLogin(true);
-                      }}
-                    >
-                      Login
-                    </Button>
-                    <Button 
-                      className="w-full bg-gradient-gold hover:opacity-90 text-foreground"
-                      onClick={() => {
-                        setIsOpen(false);
-                        setShowUpgrade(true);
-                      }}
-                    >
-                      Get Started
-                    </Button>
+                    {user ? (
+                      <>
+                        <div className="flex items-center space-x-3 p-3 bg-muted/50 rounded-lg">
+                          <User className="h-5 w-5 text-muted-foreground" />
+                          <div>
+                            <p className="font-medium text-sm">
+                              {profile?.first_name || user.email?.split('@')[0]}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {profile?.business_tier?.toUpperCase() || 'BASIC'} TIER
+                            </p>
+                          </div>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          className="w-full"
+                          onClick={() => {
+                            setIsOpen(false);
+                            signOut();
+                          }}
+                        >
+                          <LogOut className="h-4 w-4 mr-2" />
+                          Sign Out
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button 
+                          variant="outline" 
+                          className="w-full"
+                          onClick={() => {
+                            setIsOpen(false);
+                            setShowLogin(true);
+                          }}
+                        >
+                          Login
+                        </Button>
+                        <Button 
+                          className="w-full bg-gradient-gold hover:opacity-90 text-foreground"
+                          onClick={() => {
+                            setIsOpen(false);
+                            setShowUpgrade(true);
+                          }}
+                        >
+                          Get Started
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </SheetContent>
