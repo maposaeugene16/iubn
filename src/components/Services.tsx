@@ -72,21 +72,24 @@ const Services = () => {
             return (
               <Dialog key={index}>
                 <DialogTrigger asChild>
-                  <Card className="group hover:shadow-elegant transition-all duration-300 border-border/50 hover:border-primary/30 cursor-pointer transform hover:scale-105 relative overflow-hidden">
+                  <Card className="group hover:shadow-elegant transition-all duration-300 border-border/50 hover:border-primary/30 cursor-pointer transform hover:scale-105 relative overflow-hidden h-64">
                     <div 
-                      className="absolute inset-0 bg-cover bg-center opacity-10 group-hover:opacity-20 transition-opacity duration-300"
+                      className="absolute inset-0 bg-cover bg-center transition-all duration-300"
                       style={{ backgroundImage: `url(${service.backgroundImage})` }}
                     />
-                    <CardContent className="relative p-6 lg:p-8 space-y-4 bg-gradient-to-br from-background/95 to-background/85 backdrop-blur-sm">
-                      <div className={`w-12 lg:w-16 h-12 lg:h-16 rounded-2xl ${service.color} flex items-center justify-center shadow-premium group-hover:scale-110 transition-transform duration-300`}>
-                        <IconComponent className="h-6 lg:h-8 w-6 lg:w-8 text-white" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20 group-hover:from-black/70 group-hover:via-black/30 group-hover:to-black/10 transition-all duration-300" />
+                    <CardContent className="relative p-6 lg:p-8 space-y-4 h-full flex flex-col justify-between">
+                      <div className="space-y-4">
+                        <div className={`w-12 lg:w-16 h-12 lg:h-16 rounded-2xl ${service.color} flex items-center justify-center shadow-premium group-hover:scale-110 transition-transform duration-300`}>
+                          <IconComponent className="h-6 lg:h-8 w-6 lg:w-8 text-white" />
+                        </div>
+                        <h3 className="text-lg lg:text-xl font-bold text-white group-hover:text-primary transition-colors">
+                          {service.title}
+                        </h3>
+                        <p className="text-sm lg:text-base text-gray-200 leading-relaxed">
+                          {service.description}
+                        </p>
                       </div>
-                      <h3 className="text-lg lg:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                        {service.title}
-                      </h3>
-                      <p className="text-sm lg:text-base text-muted-foreground leading-relaxed">
-                        {service.description}
-                      </p>
                       <div className="flex items-center text-primary font-medium text-sm">
                         Learn More <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                       </div>
