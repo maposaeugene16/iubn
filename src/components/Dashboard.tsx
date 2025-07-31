@@ -120,7 +120,7 @@ const Dashboard = () => {
           <Button 
             variant="outline" 
             onClick={handleSignOut}
-            className="flex items-center space-x-2"
+            className="flex items-center space-x-2 hover:bg-destructive hover:text-destructive-foreground transition-colors"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign Out</span>
@@ -186,26 +186,64 @@ const Dashboard = () => {
         <div className="mt-8">
           <h2 className="text-2xl font-semibold mb-4">Quick Actions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <Card 
+              className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
+              onClick={() => {
+                const coursesElement = document.getElementById('courses');
+                if (coursesElement) {
+                  coursesElement.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                  window.location.hash = 'courses';
+                  window.location.reload();
+                }
+              }}
+            >
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Explore Courses</CardTitle>
                 <CardDescription>Browse available courses for your tier</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <Card 
+              className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
+              onClick={() => {
+                toast({
+                  title: "Community Coming Soon",
+                  description: "The community feature will be available soon. Join our newsletter for updates!",
+                });
+              }}
+            >
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Community</CardTitle>
                 <CardDescription>Connect with other entrepreneurs</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+            <Card 
+              className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
+              onClick={() => {
+                const contactElement = document.getElementById('contact');
+                if (contactElement) {
+                  contactElement.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                  window.location.hash = 'contact';
+                  window.location.reload();
+                }
+              }}
+            >
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg">Support</CardTitle>
                 <CardDescription>Get help when you need it</CardDescription>
               </CardHeader>
             </Card>
             {profile?.business_tier !== 'basic' && (
-              <Card className="hover:shadow-lg transition-shadow cursor-pointer border-primary/50">
+              <Card 
+                className="hover:shadow-lg transition-shadow cursor-pointer border-primary/50 hover:border-primary"
+                onClick={() => {
+                  toast({
+                    title: "Premium Tools",
+                    description: `Access to exclusive ${profile?.business_tier} tier tools and analytics coming soon!`,
+                  });
+                }}
+              >
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg flex items-center space-x-2">
                     <Crown className="h-4 w-4 text-primary" />
