@@ -13,6 +13,7 @@ const Services = () => {
       title: "Video Conferencing",
       description: "Connect with mentors and peers globally through our advanced video platform with real-time collaboration tools.",
       color: "bg-gradient-primary",
+      backgroundImage: "/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png",
       features: ["HD Video Quality", "Screen Sharing", "Recording", "Global Connectivity"]
     },
     {
@@ -20,6 +21,7 @@ const Services = () => {
       title: "Mentorship & Club Formation",
       description: "Join exclusive business clubs and get paired with experienced mentors who understand your industry and goals.",
       color: "bg-gradient-gold",
+      backgroundImage: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
       features: ["AI-Powered Matching", "Industry Experts", "Group Sessions", "Personal Guidance"]
     },
     {
@@ -27,20 +29,23 @@ const Services = () => {
       title: "International Sourcing",
       description: "Access global suppliers and manufacturers to source products and materials for your business at competitive rates.",
       color: "bg-gradient-primary",
+      backgroundImage: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
       features: ["Verified Suppliers", "Quality Assurance", "Competitive Pricing", "Global Network"]
     },
     {
       icon: Briefcase,
       title: "E-commerce Marketplace",
-      description: "Launch your products on our global marketplace and reach customers across 150+ countries worldwide.",
+      description: "Buy and sell products on our global marketplace and reach customers across 150+ countries worldwide.",
       color: "bg-gradient-gold",
+      backgroundImage: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
       features: ["Global Reach", "Payment Integration", "Marketing Tools", "Analytics Dashboard"]
     },
     {
       icon: TrendingUp,
       title: "Equity Fundraising",
-      description: "Connect with investors and raise capital through our collaboration platform with built-in pitch tools.",
+      description: "Buy and sell your shares through our collaboration platform with built-in pitch tools.",
       color: "bg-gradient-primary",
+      backgroundImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
       features: ["Investor Network", "Pitch Deck Builder", "Due Diligence", "Legal Support"]
     }
   ];
@@ -67,8 +72,12 @@ const Services = () => {
             return (
               <Dialog key={index}>
                 <DialogTrigger asChild>
-                  <Card className="group hover:shadow-elegant transition-all duration-300 border-border/50 hover:border-primary/30 cursor-pointer transform hover:scale-105">
-                    <CardContent className="p-6 lg:p-8 space-y-4">
+                  <Card className="group hover:shadow-elegant transition-all duration-300 border-border/50 hover:border-primary/30 cursor-pointer transform hover:scale-105 relative overflow-hidden">
+                    <div 
+                      className="absolute inset-0 bg-cover bg-center opacity-10 group-hover:opacity-20 transition-opacity duration-300"
+                      style={{ backgroundImage: `url(${service.backgroundImage})` }}
+                    />
+                    <CardContent className="relative p-6 lg:p-8 space-y-4 bg-gradient-to-br from-background/95 to-background/85 backdrop-blur-sm">
                       <div className={`w-12 lg:w-16 h-12 lg:h-16 rounded-2xl ${service.color} flex items-center justify-center shadow-premium group-hover:scale-110 transition-transform duration-300`}>
                         <IconComponent className="h-6 lg:h-8 w-6 lg:w-8 text-white" />
                       </div>
