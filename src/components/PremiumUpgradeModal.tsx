@@ -85,7 +85,7 @@ const PremiumUpgradeModal = ({ open, onOpenChange }: PremiumUpgradeModalProps) =
               </div>
               <CardTitle className="text-xl">Basic</CardTitle>
               <div className="text-3xl font-bold">Free</div>
-              <p className="text-sm text-muted-foreground">For businesses ≤ $500</p>
+              <p className="text-sm text-muted-foreground">Businesses with sales below $500</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -124,7 +124,7 @@ const PremiumUpgradeModal = ({ open, onOpenChange }: PremiumUpgradeModalProps) =
               </div>
               <CardTitle className="text-xl">Premium</CardTitle>
               <div className="text-3xl font-bold">$49<span className="text-lg font-normal">/mo</span></div>
-              <p className="text-sm text-muted-foreground">For businesses &gt; $500</p>
+              <p className="text-sm text-muted-foreground">Businesses with sales ranging $500 +</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2 max-h-48 overflow-y-auto">

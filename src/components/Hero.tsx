@@ -25,12 +25,12 @@ const Hero = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center space-y-8 lg:space-y-12">
             <div className="space-y-6">
-              <div className="inline-flex items-center px-6 py-3 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm">
-                <Globe className="h-5 w-5 mr-3 text-white" />
-                <span className="text-white text-sm font-medium">🌍 Global Business Platform</span>
+              <div className="inline-flex items-center px-8 py-4 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm">
+                <Globe className="h-8 w-8 mr-4 text-white" />
+                <span className="text-white text-lg font-medium">🌍 Global Business Platform</span>
               </div>
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
-                Promoting Global <span className="bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">Relevance</span> to Student Businesses
+                Promoting Global <span className="bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">Relevance</span> to Businesses Through Tech
               </h1>
               <p className="text-xl sm:text-2xl text-white/90 leading-relaxed max-w-4xl mx-auto">
                 Through innovative technology, we connect student entrepreneurs worldwide with mentorship, 
