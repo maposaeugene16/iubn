@@ -13,7 +13,9 @@ const Header = () => {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const { user, profile, signOut } = useAuth();
 
-  const navigation = [
+  const navigation = user ? [
+    { name: "Courses", href: "#courses" }
+  ] : [
     { name: "Services", href: "#services" },
     { name: "Courses", href: "#courses" },
     { name: "About", href: "#about" },
@@ -24,18 +26,9 @@ const Header = () => {
     setIsOpen(false);
     
     if (user) {
-      // For authenticated users, handle dashboard tab navigation
-      const tabMap: { [key: string]: string } = {
-        '#services': 'services',
-        '#courses': 'courses',
-        '#about': 'about',
-        '#contact': 'contact'
-      };
-      
-      const tabValue = tabMap[href];
-      if (tabValue) {
-        // Find and click the corresponding tab trigger
-        const tabTrigger = document.querySelector(`[data-state="inactive"][value="${tabValue}"], [data-state="active"][value="${tabValue}"]`) as HTMLElement;
+      // For authenticated users, only handle courses tab navigation
+      if (href === '#courses') {
+        const tabTrigger = document.querySelector(`[data-state="inactive"][value="courses"], [data-state="active"][value="courses"]`) as HTMLElement;
         if (tabTrigger) {
           tabTrigger.click();
         }
@@ -50,7 +43,16 @@ const Header = () => {
     <header className="bg-background/95 backdrop-blur-sm border-b border-border sticky top-0 z-50 transition-all duration-300">
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+          <button 
+            onClick={() => {
+              if (user) {
+                window.location.href = '/';
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            className="flex items-center space-x-3 hover:opacity-80 transition-opacity"
+          >
             <img 
               src={iubnLogo} 
               alt="IUBN International Universities Business Network" 
@@ -60,7 +62,7 @@ const Header = () => {
               <h1 className="text-lg font-bold text-foreground">Global Connect</h1>
               <p className="text-xs text-muted-foreground">Universities Business Network</p>
             </div>
-          </div>
+          </button>
           
           <nav className="hidden lg:flex items-center space-x-8">
             {navigation.map((item) => (
