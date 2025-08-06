@@ -22,7 +22,28 @@ const Header = () => {
 
   const handleNavClick = (href: string) => {
     setIsOpen(false);
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    
+    if (user) {
+      // For authenticated users, handle dashboard tab navigation
+      const tabMap: { [key: string]: string } = {
+        '#services': 'services',
+        '#courses': 'courses',
+        '#about': 'about',
+        '#contact': 'contact'
+      };
+      
+      const tabValue = tabMap[href];
+      if (tabValue) {
+        // Find and click the corresponding tab trigger
+        const tabTrigger = document.querySelector(`[data-state="inactive"][value="${tabValue}"], [data-state="active"][value="${tabValue}"]`) as HTMLElement;
+        if (tabTrigger) {
+          tabTrigger.click();
+        }
+      }
+    } else {
+      // For non-authenticated users, scroll to sections
+      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
