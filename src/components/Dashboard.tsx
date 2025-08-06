@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Courses from "@/components/Courses";
+import Services from "@/components/Services";
+import Contact from "@/components/Contact";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
@@ -187,9 +189,12 @@ const Dashboard = () => {
         {/* Dashboard Tabs */}
         <div className="mt-8">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="services">Services</TabsTrigger>
               <TabsTrigger value="courses">Courses</TabsTrigger>
+              <TabsTrigger value="about">About</TabsTrigger>
+              <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="community">Community</TabsTrigger>
             </TabsList>
             
@@ -311,8 +316,53 @@ const Dashboard = () => {
               </div>
             </TabsContent>
             
+            <TabsContent value="services" className="mt-6">
+              <Services />
+            </TabsContent>
+            
             <TabsContent value="courses" className="mt-6">
               <Courses />
+            </TabsContent>
+            
+            <TabsContent value="about" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>About IUBN Global Connect</CardTitle>
+                  <CardDescription>Promoting Global Relevance to Businesses Through Tech</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-2">Our Mission</h3>
+                    <p className="text-muted-foreground">
+                      IUBN Global Connect is dedicated to empowering businesses worldwide through innovative 
+                      technology solutions and educational resources. We bridge the gap between traditional 
+                      business practices and modern digital transformation.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-2">What We Offer</h3>
+                    <ul className="space-y-2 text-muted-foreground">
+                      <li>• Comprehensive business courses and workshops</li>
+                      <li>• Technology integration consulting</li>
+                      <li>• Global networking opportunities</li>
+                      <li>• Digital transformation guidance</li>
+                      <li>• Mentorship programs</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold mb-2">Our Values</h3>
+                    <p className="text-muted-foreground">
+                      Innovation, Excellence, Global Collaboration, and Sustainable Growth. We believe 
+                      every business, regardless of size, deserves access to world-class resources 
+                      and opportunities.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="contact" className="mt-6">
+              <Contact />
             </TabsContent>
             
             <TabsContent value="community" className="mt-6">
