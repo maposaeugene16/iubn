@@ -2,8 +2,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { User, Crown, Building, Sparkles, LogOut } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import Courses from "@/components/Courses";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
@@ -182,78 +184,162 @@ const Dashboard = () => {
           </Card>
         </div>
 
-        {/* Quick Actions */}
+        {/* Dashboard Tabs */}
         <div className="mt-8">
-          <h2 className="text-2xl font-semibold mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card 
-              className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
-              onClick={() => {
-                const coursesElement = document.getElementById('courses');
-                if (coursesElement) {
-                  coursesElement.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                  window.location.hash = 'courses';
-                  window.location.reload();
-                }
-              }}
-            >
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Explore Courses</CardTitle>
-                <CardDescription>Browse available courses for your tier</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card 
-              className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
-              onClick={() => {
-                toast({
-                  title: "Community Coming Soon",
-                  description: "The community feature will be available soon. Join our newsletter for updates!",
-                });
-              }}
-            >
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Community</CardTitle>
-                <CardDescription>Connect with other entrepreneurs</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card 
-              className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
-              onClick={() => {
-                const contactElement = document.getElementById('contact');
-                if (contactElement) {
-                  contactElement.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                  window.location.hash = 'contact';
-                  window.location.reload();
-                }
-              }}
-            >
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Support</CardTitle>
-                <CardDescription>Get help when you need it</CardDescription>
-              </CardHeader>
-            </Card>
-            {profile?.business_tier !== 'basic' && (
-              <Card 
-                className="hover:shadow-lg transition-shadow cursor-pointer border-primary/50 hover:border-primary"
-                onClick={() => {
-                  toast({
-                    title: "Premium Tools",
-                    description: `Access to exclusive ${profile?.business_tier} tier tools and analytics coming soon!`,
-                  });
-                }}
-              >
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-lg flex items-center space-x-2">
-                    <Crown className="h-4 w-4 text-primary" />
-                    <span>Premium Tools</span>
-                  </CardTitle>
-                  <CardDescription>Access advanced features</CardDescription>
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="courses">My Courses</TabsTrigger>
+              <TabsTrigger value="community">Community</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="overview" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card className="hover:shadow-lg transition-shadow">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg flex items-center space-x-2">
+                      <BookOpen className="h-5 w-5 text-primary" />
+                      <span>Available Courses</span>
+                    </CardTitle>
+                    <CardDescription>Explore courses for your tier</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-primary">
+                      {profile?.business_tier === 'basic' ? '12' : '25+'}
+                    </div>
+                    <p className="text-sm text-muted-foreground">courses available</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover:shadow-lg transition-shadow">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg flex items-center space-x-2">
+                      <GraduationCap className="h-5 w-5 text-green-600" />
+                      <span>Completed</span>
+                    </CardTitle>
+                    <CardDescription>Your learning progress</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-green-600">0</div>
+                    <p className="text-sm text-muted-foreground">courses completed</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover:shadow-lg transition-shadow">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg flex items-center space-x-2">
+                      <Clock className="h-5 w-5 text-orange-600" />
+                      <span>In Progress</span>
+                    </CardTitle>
+                    <CardDescription>Currently learning</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-orange-600">0</div>
+                    <p className="text-sm text-muted-foreground">courses in progress</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover:shadow-lg transition-shadow">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg flex items-center space-x-2">
+                      <Star className="h-5 w-5 text-yellow-600" />
+                      <span>Achievements</span>
+                    </CardTitle>
+                    <CardDescription>Your accomplishments</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-yellow-600">0</div>
+                    <p className="text-sm text-muted-foreground">badges earned</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Quick Actions */}
+              <div className="mt-8">
+                <h3 className="text-xl font-semibold mb-4">Quick Actions</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card 
+                    className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
+                    onClick={() => {
+                      toast({
+                        title: "Community Coming Soon",
+                        description: "The community feature will be available soon!",
+                      });
+                    }}
+                  >
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-lg">Join Community</CardTitle>
+                      <CardDescription>Connect with other entrepreneurs</CardDescription>
+                    </CardHeader>
+                  </Card>
+                  
+                  <Card 
+                    className="hover:shadow-lg transition-shadow cursor-pointer hover:border-primary/50"
+                    onClick={() => {
+                      toast({
+                        title: "Support",
+                        description: "Contact our support team for assistance.",
+                      });
+                    }}
+                  >
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-lg">Get Support</CardTitle>
+                      <CardDescription>Need help? We're here for you</CardDescription>
+                    </CardHeader>
+                  </Card>
+
+                  {profile?.business_tier !== 'basic' && (
+                    <Card 
+                      className="hover:shadow-lg transition-shadow cursor-pointer border-primary/50 hover:border-primary"
+                      onClick={() => {
+                        toast({
+                          title: "Premium Tools",
+                          description: `Access to exclusive ${profile?.business_tier} tier tools coming soon!`,
+                        });
+                      }}
+                    >
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-lg flex items-center space-x-2">
+                          <Crown className="h-4 w-4 text-primary" />
+                          <span>Premium Tools</span>
+                        </CardTitle>
+                        <CardDescription>Access advanced features</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  )}
+                </div>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="courses" className="mt-6">
+              <Courses />
+            </TabsContent>
+            
+            <TabsContent value="community" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Community Hub</CardTitle>
+                  <CardDescription>Connect with fellow entrepreneurs and business owners</CardDescription>
                 </CardHeader>
+                <CardContent className="text-center py-8">
+                  <Building className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-xl font-semibold mb-2">Community Coming Soon</h3>
+                  <p className="text-muted-foreground mb-4">
+                    We're building an amazing community platform where you can connect, 
+                    share experiences, and grow together with other business owners.
+                  </p>
+                  <Button onClick={() => {
+                    toast({
+                      title: "Thanks for your interest!",
+                      description: "We'll notify you when the community launches.",
+                    });
+                  }}>
+                    Get Notified
+                  </Button>
+                </CardContent>
               </Card>
-            )}
-          </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>
