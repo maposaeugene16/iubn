@@ -27,8 +27,8 @@ const Hero = () => {
     <section className="min-h-screen flex items-center relative overflow-hidden">
       {/* Screen 1 - Original Hero */}
       <div 
-        className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-          currentScreen === 0 ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-full'
+        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+          currentScreen === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'
         }`}
       >
         <div className="absolute inset-0 bg-gradient-hero opacity-30"></div>
@@ -115,19 +115,19 @@ const Hero = () => {
 
       {/* Screen 2 - Logo and Company Name */}
       <div 
-        className={`absolute inset-0 transition-all duration-1000 ease-in-out flex items-center justify-center ${
-          currentScreen === 1 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-full'
+        className={`absolute inset-0 transition-opacity duration-1000 ease-in-out flex items-center justify-center ${
+          currentScreen === 1 ? 'opacity-100 z-10' : 'opacity-0 z-0'
         }`}
       >
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-secondary/10 to-accent/20"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/80"></div>
         
-        <div className="relative z-10 text-center space-y-12 animate-fade-in">
+        <div className="relative z-10 text-center space-y-12">
           <div className="space-y-8">
             <img 
               src={iubnLogo} 
               alt="IUBN Logo" 
-              className="w-48 h-48 lg:w-64 lg:h-64 mx-auto object-contain drop-shadow-2xl animate-scale-in"
+              className="w-48 h-48 lg:w-64 lg:h-64 mx-auto object-contain drop-shadow-2xl"
             />
             <div className="space-y-4">
               <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold bg-gradient-primary bg-clip-text text-transparent">
