@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { BookOpen, TrendingUp, DollarSign, Users, Crown, Star, Play, CheckCircle } from "lucide-react";
+import CoursePlayer from "./CoursePlayer";
 
 const Courses = () => {
   const { user, profile } = useAuth();
@@ -15,6 +16,8 @@ const Courses = () => {
   const [courses, setCourses] = useState<any[]>([]);
   const [enrollments, setEnrollments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCourse, setSelectedCourse] = useState<any>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'player'>('list');
 
   useEffect(() => {
     fetchCourses();
@@ -125,6 +128,21 @@ const Courses = () => {
     return profile?.business_tier === 'premium';
   };
 
+  const handleContinueCourse = (course: any) => {
+    const enrollment = enrollments.find(e => e.course_id === course.id);
+    setSelectedCourse(course);
+    setViewMode('player');
+  };
+
+  const handleBackToCourses = () => {
+    setViewMode('list');
+    setSelectedCourse(null);
+    // Refresh enrollments to get updated progress
+    if (user) {
+      fetchEnrollments();
+    }
+  };
+
   if (loading) {
     return <div className="py-12 text-center">Loading courses...</div>;
   }
@@ -167,6 +185,18 @@ const Courses = () => {
     }
   ];
 
+
+  // Show course player if a course is selected
+  if (viewMode === 'player' && selectedCourse) {
+    const enrollment = enrollments.find(e => e.course_id === selectedCourse.id);
+    return (
+      <CoursePlayer
+        course={selectedCourse}
+        enrollment={enrollment}
+        onBack={handleBackToCourses}
+      />
+    );
+  }
 
   return (
     <section id="courses" className="py-12 lg:py-20">
@@ -263,7 +293,10 @@ const Courses = () => {
                         </div>
                       </div>
                       {isEnrolled(course.id) ? (
-                        <Button className="w-full bg-green-500 hover:bg-green-600 text-white">
+                        <Button 
+                          className="w-full bg-green-500 hover:bg-green-600 text-white"
+                          onClick={() => handleContinueCourse(course)}
+                        >
                           <Play className="h-4 w-4 mr-2" />
                           Continue Course
                         </Button>
@@ -364,7 +397,10 @@ const Courses = () => {
                         </div>
                       </div>
                       {isEnrolled(course.id) ? (
-                        <Button className="w-full bg-green-500 hover:bg-green-600 text-white">
+                        <Button 
+                          className="w-full bg-green-500 hover:bg-green-600 text-white"
+                          onClick={() => handleContinueCourse(course)}
+                        >
                           <Play className="h-4 w-4 mr-2" />
                           Continue Course
                         </Button>
