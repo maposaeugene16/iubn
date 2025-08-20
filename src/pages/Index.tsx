@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import Header from "@/components/Header";
-import Hero from "@/components/Hero";
+import Hero from "@/components/RotatingHero";
 import Services from "@/components/Services";
 import Courses from "@/components/Courses";
 import Contact from "@/components/Contact";
