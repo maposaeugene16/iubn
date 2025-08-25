@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, X, User, LogOut } from "lucide-react";
+import { Menu, X, User, LogOut, Shield } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 import iubnLogo from "@/assets/iubn-logo.png";
 import LoginModal from "./LoginModal";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
@@ -12,6 +13,7 @@ const Header = () => {
   const [showLogin, setShowLogin] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const { user, profile, signOut } = useAuth();
+  const { isAdmin } = useAdminAuth();
 
   const navigation = [
     { name: "Services", href: "#services" },
@@ -77,6 +79,21 @@ const Header = () => {
           <div className="flex items-center space-x-3">
             {user ? (
               <>
+                {isAdmin && (
+                  <Button 
+                    variant="outline" 
+                    className="hidden md:inline-flex hover:bg-primary/10"
+                    onClick={() => {
+                      const adminTab = document.querySelector('[data-state="inactive"][value="admin"], [data-state="active"][value="admin"]') as HTMLElement;
+                      if (adminTab) {
+                        adminTab.click();
+                      }
+                    }}
+                  >
+                    <Shield className="h-4 w-4 mr-2" />
+                    Admin
+                  </Button>
+                )}
                 <div className="hidden md:flex items-center space-x-2">
                   <User className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm font-medium">

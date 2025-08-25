@@ -1,16 +1,19 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star } from "lucide-react";
+import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Courses from "@/components/Courses";
 import Services from "@/components/Services";
 import Contact from "@/components/Contact";
+import AdminPanel from "@/components/AdminPanel";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
+  const { isAdmin } = useAdminAuth();
   const { toast } = useToast();
 
   const handleSignOut = async () => {
@@ -189,13 +192,19 @@ const Dashboard = () => {
         {/* Dashboard Tabs */}
         <div className="mt-8">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="services">Services</TabsTrigger>
               <TabsTrigger value="courses">Courses</TabsTrigger>
               <TabsTrigger value="about">About</TabsTrigger>
               <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="community">Community</TabsTrigger>
+              {isAdmin && (
+                <TabsTrigger value="admin" className="flex items-center space-x-1">
+                  <Shield className="h-4 w-4" />
+                  <span>Admin</span>
+                </TabsTrigger>
+              )}
             </TabsList>
             
             <TabsContent value="overview" className="mt-6">
@@ -389,6 +398,12 @@ const Dashboard = () => {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {isAdmin && (
+              <TabsContent value="admin" className="mt-6">
+                <AdminPanel />
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </div>
