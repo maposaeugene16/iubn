@@ -106,6 +106,9 @@ export type Database = {
           order_index: number
           title: string
           updated_at: string
+          video_file_name: string | null
+          video_file_size: number | null
+          video_file_url: string | null
           video_url: string | null
         }
         Insert: {
@@ -119,6 +122,9 @@ export type Database = {
           order_index: number
           title: string
           updated_at?: string
+          video_file_name?: string | null
+          video_file_size?: number | null
+          video_file_url?: string | null
           video_url?: string | null
         }
         Update: {
@@ -132,6 +138,9 @@ export type Database = {
           order_index?: number
           title?: string
           updated_at?: string
+          video_file_name?: string | null
+          video_file_size?: number | null
+          video_file_url?: string | null
           video_url?: string | null
         }
         Relationships: [
@@ -195,6 +204,54 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      video_conferences: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          duration_minutes: number | null
+          id: string
+          is_active: boolean | null
+          max_participants: number | null
+          meeting_id: string | null
+          meeting_url: string
+          passcode: string | null
+          scheduled_at: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean | null
+          max_participants?: number | null
+          meeting_id?: string | null
+          meeting_url: string
+          passcode?: string | null
+          scheduled_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          is_active?: boolean | null
+          max_participants?: number | null
+          meeting_id?: string | null
+          meeting_url?: string
+          passcode?: string | null
+          scheduled_at?: string | null
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }

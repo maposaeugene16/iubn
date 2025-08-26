@@ -8,6 +8,7 @@ import CourseManagement from './admin/CourseManagement';
 import LessonManagement from './admin/LessonManagement';
 import UserManagement from './admin/UserManagement';
 import AdminDashboard from './admin/AdminDashboard';
+import VideoConferenceManagement from './admin/VideoConferenceManagement';
 
 const AdminPanel = () => {
   const { userRole, isAdmin, isSuperAdmin, roleLoading } = useAdminAuth();
@@ -54,7 +55,7 @@ const AdminPanel = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5">
+          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-6">
             <TabsTrigger value="dashboard" className="flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -66,6 +67,10 @@ const AdminPanel = () => {
             <TabsTrigger value="lessons" className="flex items-center space-x-2">
               <Video className="h-4 w-4" />
               <span className="hidden sm:inline">Lessons</span>
+            </TabsTrigger>
+            <TabsTrigger value="conferences" className="flex items-center space-x-2">
+              <Video className="h-4 w-4" />
+              <span className="hidden sm:inline">Conferences</span>
             </TabsTrigger>
             {isSuperAdmin && (
               <TabsTrigger value="users" className="flex items-center space-x-2">
@@ -89,6 +94,10 @@ const AdminPanel = () => {
 
           <TabsContent value="lessons">
             <LessonManagement />
+          </TabsContent>
+
+          <TabsContent value="conferences">
+            <VideoConferenceManagement />
           </TabsContent>
 
           {isSuperAdmin && (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Edit, Trash2, Video, CheckCircle, XCircle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Plus, Edit, Trash2, Video, CheckCircle, XCircle, Upload, Link2, Play, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -18,6 +19,9 @@ interface Lesson {
   title: string;
   description: string;
   video_url: string;
+  video_file_url: string;
+  video_file_name: string;
+  video_file_size: number;
   content: string;
   order_index: number;
   duration_minutes: number;
@@ -39,11 +43,17 @@ const LessonManagement = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     course_id: '',
     title: '',
     description: '',
     video_url: '',
+    video_file_url: '',
+    video_file_name: '',
+    video_file_size: 0,
     content: '',
     order_index: 1,
     duration_minutes: 0,
@@ -106,6 +116,9 @@ const LessonManagement = () => {
         title: formData.title,
         description: formData.description,
         video_url: formData.video_url,
+        video_file_url: formData.video_file_url,
+        video_file_name: formData.video_file_name,
+        video_file_size: formData.video_file_size,
         content: formData.content,
         order_index: formData.order_index,
         duration_minutes: formData.duration_minutes,
@@ -155,6 +168,9 @@ const LessonManagement = () => {
       title: '',
       description: '',
       video_url: '',
+      video_file_url: '',
+      video_file_name: '',
+      video_file_size: 0,
       content: '',
       order_index: 1,
       duration_minutes: 0,
@@ -169,6 +185,9 @@ const LessonManagement = () => {
       title: lesson.title,
       description: lesson.description || '',
       video_url: lesson.video_url || '',
+      video_file_url: lesson.video_file_url || '',
+      video_file_name: lesson.video_file_name || '',
+      video_file_size: lesson.video_file_size || 0,
       content: lesson.content || '',
       order_index: lesson.order_index,
       duration_minutes: lesson.duration_minutes || 0,
@@ -223,6 +242,111 @@ const LessonManagement = () => {
         variant: "destructive"
       });
     }
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/mov', 'video/avi'];
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a video file (MP4, WebM, OGG, MOV, AVI)",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate file size (100MB limit)
+    const maxSize = 100 * 1024 * 1024; // 100MB
+    if (file.size > maxSize) {
+      toast({
+        title: "File too large",
+        description: "Please upload a video smaller than 100MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setUploading(true);
+    setUploadProgress(0);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `lesson-videos/${fileName}`;
+
+      // Upload file to Supabase Storage
+      const { data, error } = await supabase.storage
+        .from('lesson-videos')
+        .upload(filePath, file);
+
+      if (error) throw error;
+
+      // Get public URL
+      const { data: { publicUrl } } = supabase.storage
+        .from('lesson-videos')
+        .getPublicUrl(filePath);
+
+      setFormData({
+        ...formData,
+        video_file_url: publicUrl,
+        video_file_name: file.name,
+        video_file_size: file.size
+      });
+
+      toast({
+        title: "Upload successful",
+        description: "Video uploaded successfully"
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload video. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const removeUploadedVideo = async () => {
+    if (formData.video_file_url) {
+      try {
+        // Extract file path from URL
+        const url = new URL(formData.video_file_url);
+        const pathParts = url.pathname.split('/');
+        const filePath = pathParts.slice(-2).join('/'); // Get 'lesson-videos/filename'
+
+        await supabase.storage.from('lesson-videos').remove([filePath]);
+        
+        setFormData({
+          ...formData,
+          video_file_url: '',
+          video_file_name: '',
+          video_file_size: 0
+        });
+
+        toast({
+          title: "Video removed",
+          description: "Uploaded video has been removed"
+        });
+      } catch (error) {
+        console.error('Error removing video:', error);
+      }
+    }
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
   if (loading) {
@@ -312,13 +436,102 @@ const LessonManagement = () => {
                   </div>
 
                   <div>
-                    <Label htmlFor="video_url">Video URL</Label>
-                    <Input
-                      id="video_url"
-                      value={formData.video_url}
-                      onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
-                      placeholder="https://youtube.com/watch?v=..."
-                    />
+                    <Label>Video Source</Label>
+                    <Tabs defaultValue="url" className="w-full">
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="url" className="flex items-center space-x-2">
+                          <Link2 className="h-4 w-4" />
+                          <span>Video URL</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="upload" className="flex items-center space-x-2">
+                          <Upload className="h-4 w-4" />
+                          <span>Upload Video</span>
+                        </TabsTrigger>
+                      </TabsList>
+                      
+                      <TabsContent value="url" className="space-y-2">
+                        <Input
+                          placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..."
+                          value={formData.video_url}
+                          onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                        />
+                        <p className="text-sm text-muted-foreground">
+                          Supports YouTube, Vimeo, and direct video links
+                        </p>
+                      </TabsContent>
+                      
+                      <TabsContent value="upload" className="space-y-4">
+                        <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6">
+                          {!formData.video_file_url ? (
+                            <div className="text-center">
+                              <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                              <p className="text-sm text-muted-foreground mb-4">
+                                Upload a video file (MP4, WebM, OGG, MOV, AVI)
+                              </p>
+                              <p className="text-xs text-muted-foreground mb-4">
+                                Maximum file size: 100MB
+                              </p>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={uploading}
+                              >
+                                {uploading ? 'Uploading...' : 'Choose Video File'}
+                              </Button>
+                              <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="video/*"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                              />
+                              {uploading && (
+                                <div className="mt-4">
+                                  <div className="w-full bg-muted rounded-full h-2">
+                                    <div 
+                                      className="bg-primary h-2 rounded-full transition-all duration-300"
+                                      style={{ width: `${uploadProgress}%` }}
+                                    ></div>
+                                  </div>
+                                  <p className="text-sm text-muted-foreground mt-2">
+                                    {Math.round(uploadProgress)}% uploaded
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="text-center">
+                              <Video className="h-12 w-12 text-primary mx-auto mb-4" />
+                              <p className="font-medium mb-2">{formData.video_file_name}</p>
+                              <p className="text-sm text-muted-foreground mb-4">
+                                {formatFileSize(formData.video_file_size)}
+                              </p>
+                              <div className="flex justify-center space-x-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => window.open(formData.video_file_url, '_blank')}
+                                >
+                                  <Play className="h-4 w-4 mr-2" />
+                                  Preview
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={removeUploadedVideo}
+                                >
+                                  <Trash2 className="h-4 w-4 mr-2" />
+                                  Remove
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </TabsContent>
+                    </Tabs>
                   </div>
 
                   <div>
@@ -383,6 +596,7 @@ const LessonManagement = () => {
               <TableRow>
                 <TableHead>Title</TableHead>
                 <TableHead>Course</TableHead>
+                <TableHead>Video Source</TableHead>
                 <TableHead>Order</TableHead>
                 <TableHead>Duration</TableHead>
                 <TableHead>Status</TableHead>
@@ -394,6 +608,25 @@ const LessonManagement = () => {
                 <TableRow key={lesson.id}>
                   <TableCell className="font-medium">{lesson.title}</TableCell>
                   <TableCell>{lesson.courses?.title}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center space-x-2">
+                      {lesson.video_file_url && (
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-primary/10 text-primary">
+                          <Upload className="h-3 w-3 mr-1" />
+                          Uploaded
+                        </span>
+                      )}
+                      {lesson.video_url && (
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-secondary/10 text-secondary-foreground">
+                          <Link2 className="h-3 w-3 mr-1" />
+                          External
+                        </span>
+                      )}
+                      {!lesson.video_url && !lesson.video_file_url && (
+                        <span className="text-muted-foreground text-xs">No video</span>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell>{lesson.order_index}</TableCell>
                   <TableCell>{lesson.duration_minutes} min</TableCell>
                   <TableCell>
