@@ -84,9 +84,13 @@ const Header = () => {
                     variant="outline" 
                     className="hidden md:inline-flex hover:bg-primary/10"
                     onClick={() => {
-                      const adminTab = document.querySelector('[data-state="inactive"][value="admin"], [data-state="active"][value="admin"]') as HTMLElement;
+                      // Try multiple selectors to find the admin tab
+                      const adminTab = document.querySelector('[value="admin"]') as HTMLElement;
                       if (adminTab) {
                         adminTab.click();
+                      } else {
+                        // Fallback: trigger tab change via custom event
+                        window.dispatchEvent(new CustomEvent('admin-tab-request'));
                       }
                     }}
                   >

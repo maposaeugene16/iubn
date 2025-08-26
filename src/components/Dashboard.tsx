@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
 import Courses from "@/components/Courses";
 import Services from "@/components/Services";
 import Contact from "@/components/Contact";
@@ -15,6 +16,19 @@ const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
   const { isAdmin } = useAdminAuth();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("overview");
+
+  // Listen for admin tab requests from header
+  useEffect(() => {
+    const handleAdminTabRequest = () => {
+      if (isAdmin) {
+        setActiveTab("admin");
+      }
+    };
+
+    window.addEventListener('admin-tab-request', handleAdminTabRequest);
+    return () => window.removeEventListener('admin-tab-request', handleAdminTabRequest);
+  }, [isAdmin]);
 
   const handleSignOut = async () => {
     const { error } = await signOut();
@@ -191,7 +205,7 @@ const Dashboard = () => {
 
         {/* Dashboard Tabs */}
         <div className="mt-8">
-          <Tabs defaultValue="overview" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="services">Services</TabsTrigger>
@@ -200,7 +214,10 @@ const Dashboard = () => {
               <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="community">Community</TabsTrigger>
               {isAdmin && (
-                <TabsTrigger value="admin" className="flex items-center space-x-1">
+                <TabsTrigger 
+                  value="admin" 
+                  className="flex items-center space-x-1 bg-gradient-primary hover:bg-gradient-primary/90 text-primary-foreground data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground"
+                >
                   <Shield className="h-4 w-4" />
                   <span>Admin</span>
                 </TabsTrigger>
