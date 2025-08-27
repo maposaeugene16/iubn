@@ -75,16 +75,25 @@ const VideoConferenceManagement = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!user?.id) {
+      toast({
+        title: "Error",
+        description: "You must be logged in to create video conferences",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     try {
       const conferenceData = {
-        title: formData.title,
-        description: formData.description,
-        meeting_url: formData.meeting_url,
-        meeting_id: formData.meeting_id,
-        passcode: formData.passcode,
-        scheduled_at: formData.scheduled_at || null,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        meeting_url: formData.meeting_url.trim(),
+        meeting_id: formData.meeting_id.trim(),
+        passcode: formData.passcode.trim(),
+        scheduled_at: formData.scheduled_at ? new Date(formData.scheduled_at).toISOString() : null,
         duration_minutes: formData.duration_minutes,
-        created_by: user?.id,
+        created_by: user.id,
         is_active: formData.is_active,
         max_participants: formData.max_participants
       };
@@ -95,17 +104,25 @@ const VideoConferenceManagement = () => {
           .update(conferenceData)
           .eq('id', editingConference.id);
 
-        if (error) throw error;
+        if (error) {
+          console.error('Update error:', error);
+          throw error;
+        }
         toast({
           title: "Success",
           description: "Video conference updated successfully"
         });
       } else {
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('video_conferences')
-          .insert([conferenceData]);
+          .insert([conferenceData])
+          .select();
 
-        if (error) throw error;
+        if (error) {
+          console.error('Insert error:', error);
+          throw error;
+        }
+        console.log('Conference created:', data);
         toast({
           title: "Success",
           description: "Video conference created successfully"
@@ -116,11 +133,11 @@ const VideoConferenceManagement = () => {
       setEditingConference(null);
       resetForm();
       fetchConferences();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving conference:', error);
       toast({
         title: "Error",
-        description: "Failed to save video conference",
+        description: error.message || "Failed to save video conference",
         variant: "destructive"
       });
     }
