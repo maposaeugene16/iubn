@@ -14,6 +14,128 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_clubs: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          industry: string | null
+          is_active: boolean | null
+          max_members: number | null
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean | null
+          max_members?: number | null
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean | null
+          max_members?: number | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      club_memberships: {
+        Row: {
+          club_id: string
+          created_at: string
+          id: string
+          joined_at: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          club_id: string
+          created_at?: string
+          id?: string
+          joined_at?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          created_at?: string
+          id?: string
+          joined_at?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_memberships_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "business_clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          available_shares: number | null
+          created_at: string
+          description: string | null
+          financial_documents: Json | null
+          id: string
+          industry: string | null
+          is_active: boolean | null
+          name: string
+          owner_id: string
+          pitch_deck_url: string | null
+          share_price: number | null
+          total_shares: number | null
+          updated_at: string
+          valuation: number | null
+        }
+        Insert: {
+          available_shares?: number | null
+          created_at?: string
+          description?: string | null
+          financial_documents?: Json | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean | null
+          name: string
+          owner_id: string
+          pitch_deck_url?: string | null
+          share_price?: number | null
+          total_shares?: number | null
+          updated_at?: string
+          valuation?: number | null
+        }
+        Update: {
+          available_shares?: number | null
+          created_at?: string
+          description?: string | null
+          financial_documents?: Json | null
+          id?: string
+          industry?: string | null
+          is_active?: boolean | null
+          name?: string
+          owner_id?: string
+          pitch_deck_url?: string | null
+          share_price?: number | null
+          total_shares?: number | null
+          updated_at?: string
+          valuation?: number | null
+        }
+        Relationships: []
+      }
       course_enrollments: {
         Row: {
           completed_at: string | null
@@ -94,6 +216,56 @@ export type Database = {
         }
         Relationships: []
       }
+      equity_transactions: {
+        Row: {
+          buyer_id: string
+          company_id: string
+          created_at: string
+          id: string
+          price_per_share: number | null
+          seller_id: string
+          shares_count: number
+          status: string | null
+          total_amount: number | null
+          transaction_type: string | null
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          company_id: string
+          created_at?: string
+          id?: string
+          price_per_share?: number | null
+          seller_id: string
+          shares_count: number
+          status?: string | null
+          total_amount?: number | null
+          transaction_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          price_per_share?: number | null
+          seller_id?: string
+          shares_count?: number
+          status?: string | null
+          total_amount?: number | null
+          transaction_type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "equity_transactions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           content: string | null
@@ -153,6 +325,181 @@ export type Database = {
           },
         ]
       }
+      marketplace_orders: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          payment_status: string | null
+          product_id: string
+          quantity: number
+          seller_id: string
+          shipping_address: string | null
+          status: string | null
+          total_amount: number | null
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          payment_status?: string | null
+          product_id: string
+          quantity: number
+          seller_id: string
+          shipping_address?: string | null
+          status?: string | null
+          total_amount?: number | null
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          payment_status?: string | null
+          product_id?: string
+          quantity?: number
+          seller_id?: string
+          shipping_address?: string | null
+          status?: string | null
+          total_amount?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_products: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          images: string[] | null
+          is_active: boolean | null
+          name: string
+          price: number
+          seller_id: string
+          shipping_info: Json | null
+          stock_quantity: number | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_active?: boolean | null
+          name: string
+          price: number
+          seller_id: string
+          shipping_info?: Json | null
+          stock_quantity?: number | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_active?: boolean | null
+          name?: string
+          price?: number
+          seller_id?: string
+          shipping_info?: Json | null
+          stock_quantity?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mentors: {
+        Row: {
+          availability: string | null
+          bio: string | null
+          created_at: string
+          experience_years: number | null
+          expertise: string[] | null
+          hourly_rate: number | null
+          id: string
+          industry: string | null
+          is_verified: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          availability?: string | null
+          bio?: string | null
+          created_at?: string
+          experience_years?: number | null
+          expertise?: string[] | null
+          hourly_rate?: number | null
+          id?: string
+          industry?: string | null
+          is_verified?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          availability?: string | null
+          bio?: string | null
+          created_at?: string
+          experience_years?: number | null
+          expertise?: string[] | null
+          hourly_rate?: number | null
+          id?: string
+          industry?: string | null
+          is_verified?: boolean | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mentorship_requests: {
+        Row: {
+          created_at: string
+          id: string
+          mentee_id: string
+          mentor_id: string
+          message: string | null
+          status: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mentee_id: string
+          mentor_id: string
+          message?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mentee_id?: string
+          mentor_id?: string
+          message?: string | null
+          status?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mentorship_requests_mentor_id_fkey"
+            columns: ["mentor_id"]
+            isOneToOne: false
+            referencedRelation: "mentors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           business_tier: string | null
@@ -180,6 +527,101 @@ export type Database = {
           last_name?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      sourcing_orders: {
+        Row: {
+          created_at: string
+          customer_id: string
+          delivery_address: string | null
+          id: string
+          order_date: string | null
+          product_id: string
+          quantity: number
+          status: string | null
+          total_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          delivery_address?: string | null
+          id?: string
+          order_date?: string | null
+          product_id: string
+          quantity: number
+          status?: string | null
+          total_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          delivery_address?: string | null
+          id?: string
+          order_date?: string | null
+          product_id?: string
+          quantity?: number
+          status?: string | null
+          total_price?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sourcing_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "sourcing_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sourcing_products: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          images: string[] | null
+          is_available: boolean | null
+          minimum_order: number | null
+          name: string
+          origin_country: string | null
+          price_range: string | null
+          supplier_info: Json | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_available?: boolean | null
+          minimum_order?: number | null
+          name: string
+          origin_country?: string | null
+          price_range?: string | null
+          supplier_info?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          id?: string
+          images?: string[] | null
+          is_available?: boolean | null
+          minimum_order?: number | null
+          name?: string
+          origin_country?: string | null
+          price_range?: string | null
+          supplier_info?: Json | null
+          updated_at?: string
         }
         Relationships: []
       }

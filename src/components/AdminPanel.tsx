@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Shield, BookOpen, Users, Video, Settings, BarChart3 } from 'lucide-react';
+import { Shield, BookOpen, Users, Video, Settings, BarChart3, Globe, Store, TrendingUp } from 'lucide-react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import CourseManagement from './admin/CourseManagement';
 import LessonManagement from './admin/LessonManagement';
 import UserManagement from './admin/UserManagement';
 import AdminDashboard from './admin/AdminDashboard';
 import VideoConferenceManagement from './admin/VideoConferenceManagement';
+import MentorshipManagement from './admin/MentorshipManagement';
+import SourcingManagement from './admin/SourcingManagement';
+import MarketplaceManagement from './admin/MarketplaceManagement';
+import EquityManagement from './admin/EquityManagement';
 
 const AdminPanel = () => {
   const { userRole, isAdmin, isSuperAdmin, roleLoading } = useAdminAuth();
@@ -55,7 +59,7 @@ const AdminPanel = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-6">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-10">
             <TabsTrigger value="dashboard" className="flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
@@ -71,6 +75,22 @@ const AdminPanel = () => {
             <TabsTrigger value="conferences" className="flex items-center space-x-2">
               <Video className="h-4 w-4" />
               <span className="hidden sm:inline">Conferences</span>
+            </TabsTrigger>
+            <TabsTrigger value="mentorship" className="flex items-center space-x-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Mentorship</span>
+            </TabsTrigger>
+            <TabsTrigger value="sourcing" className="flex items-center space-x-2">
+              <Globe className="h-4 w-4" />
+              <span className="hidden sm:inline">Sourcing</span>
+            </TabsTrigger>
+            <TabsTrigger value="marketplace" className="flex items-center space-x-2">
+              <Store className="h-4 w-4" />
+              <span className="hidden sm:inline">Marketplace</span>
+            </TabsTrigger>
+            <TabsTrigger value="equity" className="flex items-center space-x-2">
+              <TrendingUp className="h-4 w-4" />
+              <span className="hidden sm:inline">Equity</span>
             </TabsTrigger>
             {isSuperAdmin && (
               <TabsTrigger value="users" className="flex items-center space-x-2">
@@ -98,6 +118,22 @@ const AdminPanel = () => {
 
           <TabsContent value="conferences">
             <VideoConferenceManagement />
+          </TabsContent>
+
+          <TabsContent value="mentorship">
+            <MentorshipManagement />
+          </TabsContent>
+
+          <TabsContent value="sourcing">
+            <SourcingManagement />
+          </TabsContent>
+
+          <TabsContent value="marketplace">
+            <MarketplaceManagement />
+          </TabsContent>
+
+          <TabsContent value="equity">
+            <EquityManagement />
           </TabsContent>
 
           {isSuperAdmin && (
