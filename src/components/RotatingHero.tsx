@@ -121,7 +121,7 @@ const Hero = () => {
         <div className="relative z-10 text-center space-y-12">
           <div className="space-y-8">
             <img 
-              src="/Logo IUBN.png" 
+              src="/Logo%20IUBN.png" 
               alt="IUBN Logo" 
               className="w-56 h-56 md:w-64 md:h-64 lg:w-80 lg:h-80 mx-auto object-contain drop-shadow-2xl"
             />
