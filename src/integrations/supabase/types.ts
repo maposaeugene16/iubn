@@ -503,6 +503,10 @@ export type Database = {
       profiles: {
         Row: {
           business_tier: string | null
+          company_document_name: string | null
+          company_document_url: string | null
+          company_verification_notes: string | null
+          company_verification_status: string | null
           created_at: string
           first_name: string | null
           id: string
@@ -512,6 +516,10 @@ export type Database = {
         }
         Insert: {
           business_tier?: string | null
+          company_document_name?: string | null
+          company_document_url?: string | null
+          company_verification_notes?: string | null
+          company_verification_status?: string | null
           created_at?: string
           first_name?: string | null
           id?: string
@@ -521,6 +529,10 @@ export type Database = {
         }
         Update: {
           business_tier?: string | null
+          company_document_name?: string | null
+          company_document_url?: string | null
+          company_verification_notes?: string | null
+          company_verification_status?: string | null
           created_at?: string
           first_name?: string | null
           id?: string

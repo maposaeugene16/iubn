@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { User, Mail, Lock, Eye, EyeOff, UserPlus } from "lucide-react";
+import { User, Mail, Lock, Eye, EyeOff, UserPlus, Upload, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 interface LoginModalProps {
   open: boolean;
@@ -26,9 +27,52 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
     password: "",
     businessTier: ""
   });
+  const [companyDocument, setCompanyDocument] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   
   const { toast } = useToast();
   const { signIn, signUp } = useAuth();
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.type !== 'application/pdf') {
+        toast({
+          title: "Invalid File Type",
+          description: "Please upload a PDF file only.",
+          variant: "destructive"
+        });
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) { // 10MB limit
+        toast({
+          title: "File Too Large",
+          description: "Please upload a file smaller than 10MB.",
+          variant: "destructive"
+        });
+        return;
+      }
+      setCompanyDocument(file);
+    }
+  };
+
+  const uploadCompanyDocument = async (userId: string, file: File) => {
+    const fileName = `${userId}/${Date.now()}-${file.name}`;
+    
+    const { error: uploadError } = await supabase.storage
+      .from('company-documents')
+      .upload(fileName, file);
+    
+    if (uploadError) {
+      throw new Error(`Upload failed: ${uploadError.message}`);
+    }
+    
+    const { data: { publicUrl } } = supabase.storage
+      .from('company-documents')
+      .getPublicUrl(fileName);
+    
+    return { url: publicUrl, fileName: file.name };
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,26 +109,66 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setIsUploading(true);
     
     try {
-      const { error } = await signUp(signupData.email, signupData.password, {
+      // First create the user account
+      const { error: signupError } = await signUp(signupData.email, signupData.password, {
         first_name: signupData.firstName,
         last_name: signupData.lastName,
         business_tier: signupData.businessTier
       });
       
-      if (error) {
+      if (signupError) {
         toast({
           title: "Signup Failed",
-          description: error.message || "Unable to create account.",
+          description: signupError.message || "Unable to create account.",
           variant: "destructive"
         });
         return;
       }
+
+      // Get the current session to get the user ID
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session?.user && companyDocument) {
+        try {
+          // Upload company document
+          const documentData = await uploadCompanyDocument(session.user.id, companyDocument);
+          
+          // Update profile with document information
+          const { error: updateError } = await supabase
+            .from('profiles')
+            .update({
+              company_document_url: documentData.url,
+              company_document_name: documentData.fileName,
+              company_verification_status: 'pending'
+            })
+            .eq('user_id', session.user.id);
+
+          if (updateError) {
+            console.error('Error updating profile with document:', updateError);
+            toast({
+              title: "Document Upload Warning",
+              description: "Account created but document upload failed. You can upload it later from your profile.",
+              variant: "destructive"
+            });
+          }
+        } catch (uploadError: any) {
+          console.error('Document upload error:', uploadError);
+          toast({
+            title: "Document Upload Warning",
+            description: "Account created but document upload failed. You can upload it later from your profile.",
+            variant: "destructive"
+          });
+        }
+      }
       
       toast({
         title: "Account Created!",
-        description: "Welcome to IUBN Global Connect. Please check your email to verify your account.",
+        description: companyDocument 
+          ? "Welcome to IUBN Global Connect. Your company document has been uploaded for verification." 
+          : "Welcome to IUBN Global Connect. Please check your email to verify your account.",
       });
       onOpenChange(false);
     } catch (error: any) {
@@ -95,6 +179,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
       });
     } finally {
       setIsLoading(false);
+      setIsUploading(false);
     }
   };
 
@@ -284,6 +369,37 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                       <option value="premium">&gt; $500 (Premium Tier)</option>
                       <option value="enterprise">Enterprise ($10K+)</option>
                     </select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="companyDocument">Company Profile Document</Label>
+                    <div className="relative">
+                      <input
+                        id="companyDocument"
+                        type="file"
+                        accept=".pdf"
+                        onChange={handleFileUpload}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <div className="flex items-center justify-center w-full h-12 border border-border rounded-md bg-background hover:bg-accent/50 transition-colors cursor-pointer">
+                        <div className="flex items-center space-x-2 text-muted-foreground">
+                          {companyDocument ? (
+                            <>
+                              <FileText className="h-4 w-4" />
+                              <span className="text-sm">{companyDocument.name}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="h-4 w-4" />
+                              <span className="text-sm">Upload Company Profile (PDF)</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Upload your company profile document for verification (Optional, PDF only, max 10MB)
+                    </p>
                   </div>
                   
                   <Button 

@@ -5,9 +5,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Users, Shield, UserPlus } from 'lucide-react';
+import { Users, Shield, UserPlus, FileText, Check, X, Download } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
 
 interface UserProfile {
   id: string;
@@ -16,6 +17,10 @@ interface UserProfile {
   last_name: string;
   business_tier: string;
   created_at: string;
+  company_document_url: string | null;
+  company_document_name: string | null;
+  company_verification_status: string | null;
+  company_verification_notes: string | null;
   user_roles?: Array<{
     role: string;
   }>;
@@ -27,8 +32,10 @@ const UserManagement = () => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [verificationDialogOpen, setVerificationDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [selectedRole, setSelectedRole] = useState<UserRole>('user');
+  const [verificationNotes, setVerificationNotes] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -134,6 +141,82 @@ const UserManagement = () => {
     }
   };
 
+  const getVerificationBadgeVariant = (status: string | null) => {
+    switch (status) {
+      case 'approved':
+        return 'default';
+      case 'rejected':
+        return 'destructive';
+      case 'pending':
+        return 'secondary';
+      default:
+        return 'outline';
+    }
+  };
+
+  const openVerificationDialog = (user: UserProfile) => {
+    setSelectedUser(user);
+    setVerificationNotes(user.company_verification_notes || '');
+    setVerificationDialogOpen(true);
+  };
+
+  const handleVerification = async (status: 'approved' | 'rejected') => {
+    if (!selectedUser) return;
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          company_verification_status: status,
+          company_verification_notes: verificationNotes
+        })
+        .eq('user_id', selectedUser.user_id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: `Company verification ${status} successfully`
+      });
+
+      setVerificationDialogOpen(false);
+      setSelectedUser(null);
+      setVerificationNotes('');
+      fetchUsers();
+    } catch (error) {
+      console.error('Error updating verification:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update verification status",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const downloadDocument = async (user: UserProfile) => {
+    if (!user.company_document_url) return;
+
+    try {
+      const response = await fetch(user.company_document_url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = user.company_document_name || 'company-document.pdf';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Error downloading document:', error);
+      toast({
+        title: "Error",
+        description: "Failed to download document",
+        variant: "destructive"
+      });
+    }
+  };
+
   if (loading) {
     return (
       <Card>
@@ -172,6 +255,8 @@ const UserManagement = () => {
                 <TableHead>Name</TableHead>
                 <TableHead>Business Tier</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>Verification Status</TableHead>
+                <TableHead>Company Document</TableHead>
                 <TableHead>Created</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -193,18 +278,51 @@ const UserManagement = () => {
                     </Badge>
                   </TableCell>
                   <TableCell>
+                    <Badge variant={getVerificationBadgeVariant(user.company_verification_status)}>
+                      {user.company_verification_status?.toUpperCase() || 'NOT SET'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {user.company_document_url ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => downloadDocument(user)}
+                        className="flex items-center space-x-1"
+                      >
+                        <Download className="h-4 w-4" />
+                        <span>Download</span>
+                      </Button>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">No document</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
                     {new Date(user.created_at).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openRoleDialog(user)}
-                      className="flex items-center space-x-1"
-                    >
-                      <Shield className="h-4 w-4" />
-                      <span>Change Role</span>
-                    </Button>
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openRoleDialog(user)}
+                        className="flex items-center space-x-1"
+                      >
+                        <Shield className="h-4 w-4" />
+                        <span>Role</span>
+                      </Button>
+                      {user.company_document_url && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openVerificationDialog(user)}
+                          className="flex items-center space-x-1"
+                        >
+                          <FileText className="h-4 w-4" />
+                          <span>Verify</span>
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -249,6 +367,63 @@ const UserManagement = () => {
               </Button>
               <Button onClick={handleRoleChange} className="bg-gradient-primary text-primary-foreground">
                 Update Role
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={verificationDialogOpen} onOpenChange={setVerificationDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Company Verification</DialogTitle>
+            <DialogDescription>
+              Review and verify company profile for {selectedUser?.first_name} {selectedUser?.last_name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="verificationNotes" className="text-sm font-medium">
+                Verification Notes
+              </label>
+              <Textarea
+                id="verificationNotes"
+                placeholder="Add notes about the verification decision..."
+                value={verificationNotes}
+                onChange={(e) => setVerificationNotes(e.target.value)}
+                rows={4}
+              />
+            </div>
+            {selectedUser?.company_document_url && (
+              <div>
+                <Button
+                  variant="outline"
+                  onClick={() => downloadDocument(selectedUser)}
+                  className="flex items-center space-x-2"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Company Document</span>
+                </Button>
+              </div>
+            )}
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setVerificationDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={() => handleVerification('rejected')}
+                className="flex items-center space-x-1"
+              >
+                <X className="h-4 w-4" />
+                <span>Reject</span>
+              </Button>
+              <Button 
+                onClick={() => handleVerification('approved')}
+                className="bg-gradient-primary text-primary-foreground flex items-center space-x-1"
+              >
+                <Check className="h-4 w-4" />
+                <span>Approve</span>
               </Button>
             </div>
           </div>
