@@ -62,7 +62,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground">Headquarters</h4>
-                    <p className="text-muted-foreground">Harare, Zimbabwe</p>
+                    <p className="text-muted-foreground">NUST Bulawayo</p>
                     <Badge variant="secondary" className="mt-1">Global Operations</Badge>
                   </div>
                 </CardContent>
@@ -75,7 +75,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground">Email</h4>
-                    <p className="text-muted-foreground">hello@iubnglobal.com</p>
+                    <p className="text-muted-foreground">iubn6880@gmail.com</p>
                     <p className="text-muted-foreground text-sm">We respond within 24 hours</p>
                   </div>
                 </CardContent>
@@ -88,7 +88,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground">Phone</h4>
-                    <p className="text-muted-foreground">+263 77 123 4567</p>
+                    <p className="text-muted-foreground">+263 78 636 5072</p>
                     <p className="text-muted-foreground text-sm">Mon-Fri, 8AM-6PM (CAT)</p>
                   </div>
                 </CardContent>
@@ -117,17 +117,17 @@ const Contact = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">First Name</label>
-                    <Input placeholder="John" className="border-border/50 focus:border-primary" required />
+                    <Input placeholder="Eugene" className="border-border/50 focus:border-primary" required />
                   </div>
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
-                    <Input placeholder="Doe" className="border-border/50 focus:border-primary" required />
+                    <Input placeholder="Maposa" className="border-border/50 focus:border-primary" required />
                   </div>
                 </div>
 
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Email</label>
-                  <Input type="email" placeholder="john@example.com" className="border-border/50 focus:border-primary" required />
+                  <Input type="email" placeholder="maps@example.com" className="border-border/50 focus:border-primary" required />
                 </div>
 
                 <div>

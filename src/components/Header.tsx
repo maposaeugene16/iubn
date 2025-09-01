@@ -4,7 +4,6 @@ import { Menu, X, User, LogOut, Shield } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import iubnLogo from "@/assets/iubn-logo.png";
 import LoginModal from "./LoginModal";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
@@ -54,7 +53,7 @@ const Header = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <img 
-              src={iubnLogo} 
+              src="/Logo IUBN.png" 
               alt="IUBN International Universities Business Network" 
               className="h-12 w-auto object-contain"
             />
@@ -142,7 +141,7 @@ const Header = () => {
                 <div className="flex flex-col space-y-6 mt-8">
                   <div className="flex items-center space-x-3 pb-6 border-b border-border">
                     <img 
-                      src={iubnLogo} 
+                      src="/Logo IUBN.png" 
                       alt="IUBN" 
                       className="h-10 w-auto object-contain"
                     />

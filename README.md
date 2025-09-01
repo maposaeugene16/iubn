@@ -1,73 +1,71 @@
-# Welcome to your Lovable project
+### Eugene Maposa — Professional Profile
 
-## Project info
+Welcome to my project repository. This README focuses on my professional background and how I use GitHub to build, collaborate, and share my work.
 
-**URL**: https://lovable.dev/projects/21b1c830-2253-40b3-be2a-4346e834b67e
+## About Me
 
-## How can I edit this code?
+I am a software developer focused on building reliable, user-centered web applications. I care about clean architecture, readable code, and shipping features that bring real value. I collaborate via issues, pull requests, and CI-driven workflows.
 
-There are several ways of editing your application.
+## What I Do
 
-**Use Lovable**
+- Design and develop modern frontend applications
+- Build and integrate REST/GraphQL APIs
+- Automate testing, code quality, and deployments with CI/CD
+- Document systems for maintainability and team onboarding
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/21b1c830-2253-40b3-be2a-4346e834b67e) and start prompting.
+## Tools and Technologies
 
-Changes made via Lovable will be committed automatically to this repo.
+- JavaScript, TypeScript, Node.js
+- React, Vite, Tailwind CSS
+- REST, GraphQL, JSON
+- Git, GitHub Actions, Docker
+- Linux, Bash
 
-**Use your preferred IDE**
+## Clone and Run Locally
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requirements: Node.js (LTS) and npm installed.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# 1) Clone the repository
+git clone <YOUR_GITHUB_REPO_URL>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# 2) Enter the project directory
+cd <YOUR_PROJECT_DIRECTORY>
 
-# Step 3: Install the necessary dependencies.
-npm i
+# 3) Install dependencies
+npm install
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 4) Start the development server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Tip: Replace `<YOUR_GITHUB_REPO_URL>` with the HTTPS/SSH URL from the green "Code" button on GitHub.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Selected Work on GitHub
 
-**Use GitHub Codespaces**
+- Explore my repositories: https://github.com/eugene-maposa?tab=repositories
+- Open source contributions and activity are best viewed via the stats below.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## GitHub Activity
 
-## What technologies are used for this project?
+These dynamic cards reflect my public activity on GitHub.
 
-This project is built with:
+![GitHub Stats](https://github-readme-stats.vercel.app/api?username=eugene-maposa&show_icons=true&hide_title=true)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=eugene-maposa&layout=compact&hide_title=true)
 
-## How can I deploy this project?
+![Streak](https://streak-stats.demolab.com?user=eugene-maposa)
 
-Simply open [Lovable](https://lovable.dev/projects/21b1c830-2253-40b3-be2a-4346e834b67e) and click on Share -> Publish.
+## How I Work
 
-## Can I connect a custom domain to my Lovable project?
+- Prefer small, focused pull requests with clear descriptions
+- Use conventional commits and semantic versioning where appropriate
+- Maintain automated checks (lint, typecheck, tests) before merging
+- Write documentation close to the code (README, ADRs, inline docstrings)
 
-Yes, you can!
+## Contact
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+- GitHub: https://github.com/eugene-maposa
+- Feel free to open an issue on this repo for project-specific questions
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+If your preferred contact channels (email, LinkedIn, portfolio) should be listed here, let me know and I will add them.

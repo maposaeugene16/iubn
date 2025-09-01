@@ -137,7 +137,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                       <Input
                         id="email"
                         type="email"
-                        placeholder="your@email.com"
+                        placeholder="mapseujers@gmail.com"
                         className="pl-10"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
@@ -209,7 +209,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                       <Label htmlFor="firstName">First Name</Label>
                        <Input
                          id="firstName"
-                         placeholder="John"
+                         placeholder="Eugene"
                          value={signupData.firstName}
                          onChange={(e) => setSignupData({...signupData, firstName: e.target.value})}
                          required
@@ -219,7 +219,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                       <Label htmlFor="lastName">Last Name</Label>
                        <Input
                          id="lastName"
-                         placeholder="Doe"
+                         placeholder="Maposa"
                          value={signupData.lastName}
                          onChange={(e) => setSignupData({...signupData, lastName: e.target.value})}
                          required
@@ -234,7 +234,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                        <Input
                          id="signupEmail"
                          type="email"
-                         placeholder="your@email.com"
+                         placeholder="mapseujers@gmail.com"
                          className="pl-10"
                          value={signupData.email}
                          onChange={(e) => setSignupData({...signupData, email: e.target.value})}

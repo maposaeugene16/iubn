@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import iubnLogo from "@/assets/iubn-logo.png";
+import { Linkedin, Twitter, Facebook } from "lucide-react";
 import { useState } from "react";
 import LoginModal from "./LoginModal";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
@@ -12,13 +12,13 @@ const Footer = () => {
     document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };
   return (
-    <footer className="bg-background border-t border-border">
+    <footer className="bg-gradient-to-r from-[#0B1220] via-[#0D1424] to-[#0B1220] border-t border-white/10">
       <div className="container mx-auto px-4 py-12 lg:py-16">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-4 col-span-full sm:col-span-2 lg:col-span-1">
             <div className="flex items-center space-x-3">
               <img 
-                src={iubnLogo} 
+                src="/Logo IUBN.png" 
                 alt="IUBN International Universities Business Network" 
                 className="h-12 w-auto object-contain"
               />
@@ -28,20 +28,16 @@ const Footer = () => {
               </div>
             </div>
             <p className="text-sm lg:text-base text-muted-foreground">
-              Promoting global relevance to student businesses through innovative technology and comprehensive support.
-            </p>
+            Promoting Global Relevance to Businesses Through Tech and comprehensive support.</p>
             <div className="flex space-x-2">
-              <Button variant="outline" size="icon" className="hover:bg-primary/10">
-                <span className="sr-only">LinkedIn</span>
-                💼
+              <Button variant="outline" size="icon" className="hover:bg-primary/10" aria-label="LinkedIn">
+                <Linkedin className="h-5 w-5 text-[#0A66C2]" />
               </Button>
-              <Button variant="outline" size="icon" className="hover:bg-primary/10">
-                <span className="sr-only">Twitter</span>
-                🐦
+              <Button variant="outline" size="icon" className="hover:bg-primary/10" aria-label="Twitter">
+                <Twitter className="h-5 w-5 text-[#1DA1F2]" />
               </Button>
-              <Button variant="outline" size="icon" className="hover:bg-primary/10">
-                <span className="sr-only">Facebook</span>
-                📘
+              <Button variant="outline" size="icon" className="hover:bg-primary/10" aria-label="Facebook">
+                <Facebook className="h-5 w-5 text-[#1877F2]" />
               </Button>
             </div>
           </div>

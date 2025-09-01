@@ -3,23 +3,20 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { ArrowRight, Play, Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import heroImage from "@/assets/hero-main.jpg";
-import iubnLogo from "@/assets/iubn-logo.png";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
 const Hero = () => {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [currentScreen, setCurrentScreen] = useState(0);
-  
+
   const handleGetStarted = () => {
     document.querySelector('#courses')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Auto-rotate between screens every 5 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentScreen((prev) => (prev === 0 ? 1 : 0));
     }, 5000);
-
     return () => clearInterval(interval);
   }, []);
 
@@ -37,7 +34,7 @@ const Hero = () => {
           style={{ backgroundImage: `url(${heroImage})` }}
         ></div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/60"></div>
-        
+
         <div className="container mx-auto px-4 py-12 lg:py-20 relative z-10">
           <div className="max-w-6xl mx-auto">
             <div className="text-center space-y-8 lg:space-y-12">
@@ -64,7 +61,7 @@ const Hero = () => {
                   Start Your Journey
                   <ArrowRight className="ml-3 h-6 w-6 group-hover:translate-x-1 transition-transform" />
                 </Button>
-                
+
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button 
@@ -113,27 +110,26 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Screen 2 - Logo and Company Name */}
+      {/* Screen 2 - Logo and Company Name with footer gradient */}
       <div 
         className={`absolute inset-0 transition-opacity duration-1000 ease-in-out flex items-center justify-center ${
           currentScreen === 1 ? 'opacity-100 z-10' : 'opacity-0 z-0'
         }`}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-secondary/10 to-accent/20"></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/80"></div>
-        
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220] via-[#0D1424] to-[#0B1220]"></div>
+
         <div className="relative z-10 text-center space-y-12">
           <div className="space-y-8">
             <img 
-              src={iubnLogo} 
+              src="/Logo IUBN.png" 
               alt="IUBN Logo" 
-              className="w-48 h-48 lg:w-64 lg:h-64 mx-auto object-contain drop-shadow-2xl"
+              className="w-56 h-56 md:w-64 md:h-64 lg:w-80 lg:h-80 mx-auto object-contain drop-shadow-2xl"
             />
             <div className="space-y-4">
-              <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+              <h1 className="text-7xl sm:text-8xl md:text-9xl lg:text-[10rem] font-bold text-white">
                 IUBN
               </h1>
-              <p className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground/80">
+              <p className="text-3xl sm:text-4xl md:text-5xl font-semibold text-white/80">
                 Global Connect
               </p>
             </div>
@@ -156,7 +152,7 @@ const Hero = () => {
           }`}
         />
       </div>
-      
+
       <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
     </section>
   );
