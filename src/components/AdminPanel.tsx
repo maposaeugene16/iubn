@@ -8,7 +8,7 @@ import CourseManagement from './admin/CourseManagement';
 import LessonManagement from './admin/LessonManagement';
 import UserManagement from './admin/UserManagement';
 import AdminDashboard from './admin/AdminDashboard';
-import VideoConferenceManagement from './admin/VideoConferenceManagement';
+import WebinarManagement from './admin/WebinarManagement';
 import MentorshipManagement from './admin/MentorshipManagement';
 import SourcingManagement from './admin/SourcingManagement';
 import MarketplaceManagement from './admin/MarketplaceManagement';
@@ -74,7 +74,7 @@ const AdminPanel = () => {
             </TabsTrigger>
             <TabsTrigger value="conferences" className="flex items-center space-x-2">
               <Video className="h-4 w-4" />
-              <span className="hidden sm:inline">Conferences</span>
+              <span className="hidden sm:inline">Webinars</span>
             </TabsTrigger>
             <TabsTrigger value="mentorship" className="flex items-center space-x-2">
               <Users className="h-4 w-4" />
@@ -117,7 +117,7 @@ const AdminPanel = () => {
           </TabsContent>
 
           <TabsContent value="conferences">
-            <VideoConferenceManagement />
+            <WebinarManagement />
           </TabsContent>
 
           <TabsContent value="mentorship">

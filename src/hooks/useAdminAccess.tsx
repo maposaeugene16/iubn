@@ -49,8 +49,8 @@ export const useAdminAccess = () => {
     return isAdmin || isSuperAdmin || isInstructor;
   };
 
-  // Check if user can create video conferences
-  const canCreateConferences = () => {
+  // Check if user can create webinars
+  const canCreateWebinars = () => {
     return isAdmin || isSuperAdmin || isInstructor || hasPremiumAccess();
   };
 
@@ -68,7 +68,7 @@ export const useAdminAccess = () => {
     canAccessAdminPanel: canAccessAdminPanel(),
     canManageUsers: canManageUsers(),
     canManageContent: canManageContent(),
-    canCreateConferences: canCreateConferences(),
+    canCreateWebinars: canCreateWebinars(),
     canUploadVideos: canUploadVideos()
   };
 };

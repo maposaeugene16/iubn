@@ -6,7 +6,7 @@ import { Video, Calendar, Clock, Users, ExternalLink, Copy } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
-interface VideoConference {
+interface Webinar {
   id: string;
   title: string;
   description: string;
@@ -20,16 +20,16 @@ interface VideoConference {
   created_at: string;
 }
 
-const VideoConferenceList = () => {
-  const [conferences, setConferences] = useState<VideoConference[]>([]);
+const WebinarList = () => {
+  const [webinars, setWebinars] = useState<Webinar[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
-    fetchActiveConferences();
+    fetchActiveWebinars();
   }, []);
 
-  const fetchActiveConferences = async () => {
+  const fetchActiveWebinars = async () => {
     try {
       const { data, error } = await supabase
         .from('video_conferences')
@@ -38,12 +38,12 @@ const VideoConferenceList = () => {
         .order('scheduled_at', { ascending: true });
 
       if (error) throw error;
-      setConferences(data || []);
+      setWebinars(data || []);
     } catch (error) {
-      console.error('Error fetching conferences:', error);
+      console.error('Error fetching webinars:', error);
       toast({
         title: "Error",
-        description: "Failed to fetch video conferences",
+        description: "Failed to fetch webinars",
         variant: "destructive"
       });
     } finally {
@@ -96,75 +96,75 @@ const VideoConferenceList = () => {
         <CardHeader>
           <CardTitle className="flex items-center space-x-2">
             <Video className="h-5 w-5 text-primary" />
-            <span>Live Video Conferences</span>
+            <span>Live Webinars</span>
           </CardTitle>
-          <CardDescription>Join upcoming and live video conference sessions</CardDescription>
+          <CardDescription>Join upcoming and live webinar sessions</CardDescription>
         </CardHeader>
         <CardContent>
-          {conferences.length === 0 ? (
+          {webinars.length === 0 ? (
             <div className="text-center py-8">
               <Video className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No active video conferences scheduled</p>
+              <p className="text-muted-foreground">No active webinars scheduled</p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {conferences.map((conference) => (
-                <Card key={conference.id} className="border-2 hover:border-primary/50 transition-colors">
+              {webinars.map((webinar) => (
+                <Card key={webinar.id} className="border-2 hover:border-primary/50 transition-colors">
                   <CardContent className="p-4">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lg">{conference.title}</h3>
-                        {conference.scheduled_at && (
+                        <h3 className="font-semibold text-lg">{webinar.title}</h3>
+                        {webinar.scheduled_at && (
                           <Badge 
                             variant={
-                              isLive(conference.scheduled_at, conference.duration_minutes) 
+                              isLive(webinar.scheduled_at, webinar.duration_minutes) 
                                 ? "destructive" 
-                                : isUpcoming(conference.scheduled_at) 
+                                : isUpcoming(webinar.scheduled_at) 
                                 ? "default" 
                                 : "secondary"
                             }
                             className="text-xs"
                           >
-                            {isLive(conference.scheduled_at, conference.duration_minutes) 
+                            {isLive(webinar.scheduled_at, webinar.duration_minutes) 
                               ? "LIVE" 
-                              : isUpcoming(conference.scheduled_at) 
+                              : isUpcoming(webinar.scheduled_at) 
                               ? "Upcoming" 
                               : "Available"}
                           </Badge>
                         )}
                       </div>
                       
-                      {conference.description && (
+                      {webinar.description && (
                         <p className="text-sm text-muted-foreground line-clamp-2">
-                          {conference.description}
+                          {webinar.description}
                         </p>
                       )}
                       
                       <div className="space-y-2 text-xs text-muted-foreground">
-                        {conference.scheduled_at && (
+                        {webinar.scheduled_at && (
                           <div className="flex items-center space-x-2">
                             <Calendar className="h-3 w-3" />
-                            <span>{new Date(conference.scheduled_at).toLocaleDateString()}</span>
+                            <span>{new Date(webinar.scheduled_at).toLocaleDateString()}</span>
                             <Clock className="h-3 w-3 ml-2" />
-                            <span>{new Date(conference.scheduled_at).toLocaleTimeString()}</span>
+                            <span>{new Date(webinar.scheduled_at).toLocaleTimeString()}</span>
                           </div>
                         )}
                         
                         <div className="flex items-center space-x-2">
                           <Clock className="h-3 w-3" />
-                          <span>{conference.duration_minutes} minutes</span>
+                          <span>{webinar.duration_minutes} minutes</span>
                           <Users className="h-3 w-3 ml-2" />
-                          <span>Max {conference.max_participants}</span>
+                          <span>Max {webinar.max_participants}</span>
                         </div>
                         
-                        {conference.meeting_id && (
+                        {webinar.meeting_id && (
                           <div className="flex items-center space-x-2">
                             <span className="font-medium">ID:</span>
-                            <span>{conference.meeting_id}</span>
+                            <span>{webinar.meeting_id}</span>
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => copyToClipboard(conference.meeting_id, "Meeting ID")}
+                              onClick={() => copyToClipboard(webinar.meeting_id, "Webinar ID")}
                               className="p-0 h-auto ml-1"
                             >
                               <Copy className="h-3 w-3" />
@@ -172,14 +172,14 @@ const VideoConferenceList = () => {
                           </div>
                         )}
                         
-                        {conference.passcode && (
+                        {webinar.passcode && (
                           <div className="flex items-center space-x-2">
                             <span className="font-medium">Passcode:</span>
-                            <span>{conference.passcode}</span>
+                            <span>{webinar.passcode}</span>
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => copyToClipboard(conference.passcode, "Passcode")}
+                              onClick={() => copyToClipboard(webinar.passcode, "Passcode")}
                               className="p-0 h-auto ml-1"
                             >
                               <Copy className="h-3 w-3" />
@@ -190,17 +190,17 @@ const VideoConferenceList = () => {
                       
                       <div className="flex space-x-2 pt-2">
                         <Button
-                          onClick={() => joinMeeting(conference.meeting_url)}
+                          onClick={() => joinMeeting(webinar.meeting_url)}
                           className="flex-1 bg-gradient-primary text-primary-foreground"
                           size="sm"
                         >
                           <ExternalLink className="h-3 w-3 mr-1" />
-                          Join Meeting
+                          Join Webinar
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => copyToClipboard(conference.meeting_url, "Meeting URL")}
+                          onClick={() => copyToClipboard(webinar.meeting_url, "Webinar URL")}
                         >
                           <Copy className="h-3 w-3" />
                         </Button>
@@ -217,4 +217,4 @@ const VideoConferenceList = () => {
   );
 };
 
-export default VideoConferenceList;
+export default WebinarList;

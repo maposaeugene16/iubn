@@ -12,7 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 
-interface VideoConference {
+interface Webinar {
   id: string;
   title: string;
   description: string;
@@ -28,11 +28,11 @@ interface VideoConference {
   updated_at: string;
 }
 
-const VideoConferenceManagement = () => {
-  const [conferences, setConferences] = useState<VideoConference[]>([]);
+const WebinarManagement = () => {
+  const [webinars, setWebinars] = useState<Webinar[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingConference, setEditingConference] = useState<VideoConference | null>(null);
+  const [editingWebinar, setEditingWebinar] = useState<Webinar | null>(null);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -48,10 +48,10 @@ const VideoConferenceManagement = () => {
   const { user } = useAuth();
 
   useEffect(() => {
-    fetchConferences();
+    fetchWebinars();
   }, []);
 
-  const fetchConferences = async () => {
+  const fetchWebinars = async () => {
     try {
       const { data, error } = await supabase
         .from('video_conferences')
@@ -59,12 +59,12 @@ const VideoConferenceManagement = () => {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setConferences(data || []);
+      setWebinars(data || []);
     } catch (error) {
-      console.error('Error fetching conferences:', error);
+      console.error('Error fetching webinars:', error);
       toast({
         title: "Error",
-        description: "Failed to fetch video conferences",
+        description: "Failed to fetch webinars",
         variant: "destructive"
       });
     } finally {
@@ -78,14 +78,14 @@ const VideoConferenceManagement = () => {
     if (!user?.id) {
       toast({
         title: "Error",
-        description: "You must be logged in to create video conferences",
+        description: "You must be logged in to create webinars",
         variant: "destructive"
       });
       return;
     }
     
     try {
-      const conferenceData = {
+      const webinarData = {
         title: formData.title.trim(),
         description: formData.description.trim(),
         meeting_url: formData.meeting_url.trim(),
@@ -98,11 +98,11 @@ const VideoConferenceManagement = () => {
         max_participants: formData.max_participants
       };
 
-      if (editingConference) {
+      if (editingWebinar) {
         const { error } = await supabase
           .from('video_conferences')
-          .update(conferenceData)
-          .eq('id', editingConference.id);
+          .update(webinarData)
+          .eq('id', editingWebinar.id);
 
         if (error) {
           console.error('Update error:', error);
@@ -110,34 +110,34 @@ const VideoConferenceManagement = () => {
         }
         toast({
           title: "Success",
-          description: "Video conference updated successfully"
+          description: "Webinar updated successfully"
         });
       } else {
         const { data, error } = await supabase
           .from('video_conferences')
-          .insert([conferenceData])
+          .insert([webinarData])
           .select();
 
         if (error) {
           console.error('Insert error:', error);
           throw error;
         }
-        console.log('Conference created:', data);
+        console.log('Webinar created:', data);
         toast({
           title: "Success",
-          description: "Video conference created successfully"
+          description: "Webinar created successfully"
         });
       }
 
       setDialogOpen(false);
-      setEditingConference(null);
+      setEditingWebinar(null);
       resetForm();
-      fetchConferences();
+      fetchWebinars();
     } catch (error: any) {
       console.error('Error saving conference:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to save video conference",
+        description: error.message || "Failed to save webinar",
         variant: "destructive"
       });
     }
@@ -157,65 +157,65 @@ const VideoConferenceManagement = () => {
     });
   };
 
-  const handleEdit = (conference: VideoConference) => {
-    setEditingConference(conference);
+  const handleEdit = (webinar: Webinar) => {
+    setEditingWebinar(webinar);
     setFormData({
-      title: conference.title,
-      description: conference.description || '',
-      meeting_url: conference.meeting_url || '',
-      meeting_id: conference.meeting_id || '',
-      passcode: conference.passcode || '',
-      scheduled_at: conference.scheduled_at ? new Date(conference.scheduled_at).toISOString().slice(0, 16) : '',
-      duration_minutes: conference.duration_minutes || 60,
-      is_active: conference.is_active,
-      max_participants: conference.max_participants || 100
+      title: webinar.title,
+      description: webinar.description || '',
+      meeting_url: webinar.meeting_url || '',
+      meeting_id: webinar.meeting_id || '',
+      passcode: webinar.passcode || '',
+      scheduled_at: webinar.scheduled_at ? new Date(webinar.scheduled_at).toISOString().slice(0, 16) : '',
+      duration_minutes: webinar.duration_minutes || 60,
+      is_active: webinar.is_active,
+      max_participants: webinar.max_participants || 100
     });
     setDialogOpen(true);
   };
 
-  const handleDelete = async (conferenceId: string) => {
-    if (!confirm('Are you sure you want to delete this video conference?')) return;
+  const handleDelete = async (webinarId: string) => {
+    if (!confirm('Are you sure you want to delete this webinar?')) return;
 
     try {
       const { error } = await supabase
         .from('video_conferences')
         .delete()
-        .eq('id', conferenceId);
+        .eq('id', webinarId);
 
       if (error) throw error;
       toast({
         title: "Success",
-        description: "Video conference deleted successfully"
+        description: "Webinar deleted successfully"
       });
-      fetchConferences();
+      fetchWebinars();
     } catch (error) {
-      console.error('Error deleting conference:', error);
+      console.error('Error deleting webinar:', error);
       toast({
         title: "Error",
-        description: "Failed to delete video conference",
+        description: "Failed to delete webinar",
         variant: "destructive"
       });
     }
   };
 
-  const toggleActive = async (conference: VideoConference) => {
+  const toggleActive = async (webinar: Webinar) => {
     try {
       const { error } = await supabase
         .from('video_conferences')
-        .update({ is_active: !conference.is_active })
-        .eq('id', conference.id);
+        .update({ is_active: !webinar.is_active })
+        .eq('id', webinar.id);
 
       if (error) throw error;
       toast({
         title: "Success",
-        description: `Conference ${!conference.is_active ? 'activated' : 'deactivated'} successfully`
+        description: `Webinar ${!webinar.is_active ? 'activated' : 'deactivated'} successfully`
       });
-      fetchConferences();
+      fetchWebinars();
     } catch (error) {
-      console.error('Error updating conference:', error);
+      console.error('Error updating webinar:', error);
       toast({
         title: "Error",
-        description: "Failed to update conference",
+        description: "Failed to update webinar",
         variant: "destructive"
       });
     }
@@ -275,9 +275,9 @@ const VideoConferenceManagement = () => {
             <div>
               <CardTitle className="flex items-center space-x-2">
                 <Video className="h-5 w-5 text-primary" />
-                <span>Video Conference Management</span>
+                <span>Webinar Management</span>
               </CardTitle>
-              <CardDescription>Create and manage video conference links</CardDescription>
+              <CardDescription>Create and manage webinar links</CardDescription>
             </div>
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
@@ -286,27 +286,27 @@ const VideoConferenceManagement = () => {
                   onClick={resetForm}
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  Create Conference
+                  Create Webinar
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>
-                    {editingConference ? 'Edit Conference' : 'Create New Conference'}
+                    {editingWebinar ? 'Edit Webinar' : 'Create New Webinar'}
                   </DialogTitle>
                   <DialogDescription>
-                    {editingConference ? 'Update conference information' : 'Create a new video conference session'}
+                    {editingWebinar ? 'Update webinar information' : 'Create a new webinar session'}
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <Label htmlFor="title">Conference Title</Label>
+                    <Label htmlFor="title">Webinar Title</Label>
                     <Input
                       id="title"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       required
-                      placeholder="Weekly Team Meeting"
+                      placeholder="Weekly Business Webinar"
                     />
                   </div>
                   
@@ -317,12 +317,12 @@ const VideoConferenceManagement = () => {
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       rows={3}
-                      placeholder="Meeting agenda and details..."
+                      placeholder="Webinar agenda and details..."
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Meeting Platform</Label>
+                    <Label>Webinar Platform</Label>
                     <div className="flex space-x-2">
                       <Button type="button" variant="outline" onClick={generateZoomLink}>
                         Generate Zoom Link
@@ -334,7 +334,7 @@ const VideoConferenceManagement = () => {
                   </div>
 
                   <div>
-                    <Label htmlFor="meeting_url">Meeting URL</Label>
+                    <Label htmlFor="meeting_url">Webinar URL</Label>
                     <Input
                       id="meeting_url"
                       value={formData.meeting_url}
@@ -346,7 +346,7 @@ const VideoConferenceManagement = () => {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="meeting_id">Meeting ID</Label>
+                      <Label htmlFor="meeting_id">Webinar ID</Label>
                       <Input
                         id="meeting_id"
                         value={formData.meeting_id}
@@ -360,7 +360,7 @@ const VideoConferenceManagement = () => {
                         id="passcode"
                         value={formData.passcode}
                         onChange={(e) => setFormData({ ...formData, passcode: e.target.value })}
-                        placeholder="Optional meeting passcode"
+                        placeholder="Optional webinar passcode"
                       />
                     </div>
                   </div>
@@ -406,7 +406,7 @@ const VideoConferenceManagement = () => {
                       checked={formData.is_active}
                       onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
                     />
-                    <Label htmlFor="is_active">Active Conference</Label>
+                    <Label htmlFor="is_active">Active Webinar</Label>
                   </div>
 
                   <div className="flex justify-end space-x-2">
@@ -414,7 +414,7 @@ const VideoConferenceManagement = () => {
                       Cancel
                     </Button>
                     <Button type="submit" className="bg-gradient-primary text-primary-foreground">
-                      {editingConference ? 'Update' : 'Create'} Conference
+                      {editingWebinar ? 'Update' : 'Create'} Webinar
                     </Button>
                   </div>
                 </form>
@@ -427,7 +427,7 @@ const VideoConferenceManagement = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead>Meeting Info</TableHead>
+                <TableHead>Webinar Info</TableHead>
                 <TableHead>Schedule</TableHead>
                 <TableHead>Participants</TableHead>
                 <TableHead>Status</TableHead>
@@ -435,14 +435,14 @@ const VideoConferenceManagement = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {conferences.map((conference) => (
-                <TableRow key={conference.id}>
+              {webinars.map((webinar) => (
+                <TableRow key={webinar.id}>
                   <TableCell>
                     <div>
-                      <p className="font-medium">{conference.title}</p>
-                      {conference.description && (
+                      <p className="font-medium">{webinar.title}</p>
+                      {webinar.description && (
                         <p className="text-sm text-muted-foreground truncate max-w-xs">
-                          {conference.description}
+                          {webinar.description}
                         </p>
                       )}
                     </div>
@@ -453,7 +453,7 @@ const VideoConferenceManagement = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => copyToClipboard(conference.meeting_url, "Meeting URL")}
+                          onClick={() => copyToClipboard(webinar.meeting_url, "Webinar URL")}
                           className="p-0 h-auto"
                         >
                           <Copy className="h-3 w-3 mr-1" />
@@ -462,34 +462,34 @@ const VideoConferenceManagement = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => window.open(conference.meeting_url, '_blank')}
+                          onClick={() => window.open(webinar.meeting_url, '_blank')}
                           className="p-0 h-auto"
                         >
                           <ExternalLink className="h-3 w-3 mr-1" />
                           Join
                         </Button>
                       </div>
-                      {conference.meeting_id && (
+                      {webinar.meeting_id && (
                         <p className="text-xs text-muted-foreground">
-                          ID: {conference.meeting_id}
+                          ID: {webinar.meeting_id}
                         </p>
                       )}
-                      {conference.passcode && (
+                      {webinar.passcode && (
                         <p className="text-xs text-muted-foreground">
-                          Passcode: {conference.passcode}
+                          Passcode: {webinar.passcode}
                         </p>
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
-                    {conference.scheduled_at ? (
+                    {webinar.scheduled_at ? (
                       <div className="text-sm">
-                        <p>{new Date(conference.scheduled_at).toLocaleDateString()}</p>
+                        <p>{new Date(webinar.scheduled_at).toLocaleDateString()}</p>
                         <p className="text-muted-foreground">
-                          {new Date(conference.scheduled_at).toLocaleTimeString()}
+                          {new Date(webinar.scheduled_at).toLocaleTimeString()}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {conference.duration_minutes} min
+                          {webinar.duration_minutes} min
                         </p>
                       </div>
                     ) : (
@@ -497,16 +497,16 @@ const VideoConferenceManagement = () => {
                     )}
                   </TableCell>
                   <TableCell>
-                    <span className="text-sm">Max: {conference.max_participants}</span>
+                    <span className="text-sm">Max: {webinar.max_participants}</span>
                   </TableCell>
                   <TableCell>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => toggleActive(conference)}
-                      className={conference.is_active ? 'text-green-600' : 'text-yellow-600'}
+                      onClick={() => toggleActive(webinar)}
+                      className={webinar.is_active ? 'text-green-600' : 'text-yellow-600'}
                     >
-                      {conference.is_active ? (
+                      {webinar.is_active ? (
                         <CheckCircle className="h-4 w-4" />
                       ) : (
                         <XCircle className="h-4 w-4" />
@@ -518,14 +518,14 @@ const VideoConferenceManagement = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleEdit(conference)}
+                        onClick={() => handleEdit(webinar)}
                       >
                         <Edit className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleDelete(conference.id)}
+                        onClick={() => handleDelete(webinar.id)}
                         className="text-destructive hover:text-destructive-foreground hover:bg-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -536,10 +536,10 @@ const VideoConferenceManagement = () => {
               ))}
             </TableBody>
           </Table>
-          {conferences.length === 0 && (
+          {webinars.length === 0 && (
             <div className="text-center py-8">
               <Video className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No video conferences found. Create your first one!</p>
+              <p className="text-muted-foreground">No webinars found. Create your first one!</p>
             </div>
           )}
         </CardContent>
@@ -548,4 +548,4 @@ const VideoConferenceManagement = () => {
   );
 };
 
-export default VideoConferenceManagement;
+export default WebinarManagement;

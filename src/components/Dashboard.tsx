@@ -11,7 +11,7 @@ import Courses from "@/components/Courses";
 import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 import AdminPanel from "@/components/AdminPanel";
-import VideoConferenceList from "@/components/VideoConferenceList";
+import WebinarList from "@/components/WebinarList";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
@@ -349,7 +349,7 @@ const Dashboard = () => {
             
             <TabsContent value="courses" className="mt-6">
               <div className="space-y-8">
-                <VideoConferenceList />
+                <WebinarList />
                 <Courses />
               </div>
             </TabsContent>
