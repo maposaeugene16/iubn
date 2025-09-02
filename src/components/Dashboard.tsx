@@ -12,6 +12,10 @@ import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 import AdminPanel from "@/components/AdminPanel";
 import WebinarList from "@/components/WebinarList";
+import MentorshipPlatform from "@/components/MentorshipPlatform";
+import SourcingPlatform from "@/components/SourcingPlatform";
+import MarketplacePlatform from "@/components/MarketplacePlatform";
+import EquityPlatform from "@/components/EquityPlatform";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
@@ -30,6 +34,17 @@ const Dashboard = () => {
     window.addEventListener('admin-tab-request', handleAdminTabRequest);
     return () => window.removeEventListener('admin-tab-request', handleAdminTabRequest);
   }, [isAdmin]);
+
+  // Listen for service navigation from services page
+  useEffect(() => {
+    const handleServiceNavigation = (event: CustomEvent) => {
+      const serviceRoute = event.detail.route;
+      setActiveTab(serviceRoute);
+    };
+
+    window.addEventListener('navigate-to-service', handleServiceNavigation as EventListener);
+    return () => window.removeEventListener('navigate-to-service', handleServiceNavigation as EventListener);
+  }, []);
 
   const handleSignOut = async () => {
     const { error } = await signOut();
@@ -207,10 +222,15 @@ const Dashboard = () => {
         {/* Dashboard Tabs */}
         <div className="mt-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
+            <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-11' : 'grid-cols-10'} ${activeTab.startsWith('webinars') || activeTab.startsWith('mentorship') || activeTab.startsWith('sourcing') || activeTab.startsWith('marketplace') || activeTab.startsWith('equity') ? 'overflow-x-auto' : ''}`}>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="services">Services</TabsTrigger>
               <TabsTrigger value="courses">Courses</TabsTrigger>
+              <TabsTrigger value="webinars">Webinars</TabsTrigger>
+              <TabsTrigger value="mentorship">Mentorship</TabsTrigger>
+              <TabsTrigger value="sourcing">Sourcing</TabsTrigger>
+              <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
+              <TabsTrigger value="equity">Equity</TabsTrigger>
               <TabsTrigger value="about">About</TabsTrigger>
               <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="community">Community</TabsTrigger>
@@ -348,10 +368,27 @@ const Dashboard = () => {
             </TabsContent>
             
             <TabsContent value="courses" className="mt-6">
-              <div className="space-y-8">
-                <WebinarList />
-                <Courses />
-              </div>
+              <Courses />
+            </TabsContent>
+            
+            <TabsContent value="webinars" className="mt-6">
+              <WebinarList />
+            </TabsContent>
+            
+            <TabsContent value="mentorship" className="mt-6">
+              <MentorshipPlatform />
+            </TabsContent>
+            
+            <TabsContent value="sourcing" className="mt-6">
+              <SourcingPlatform />
+            </TabsContent>
+            
+            <TabsContent value="marketplace" className="mt-6">
+              <MarketplacePlatform />
+            </TabsContent>
+            
+            <TabsContent value="equity" className="mt-6">
+              <EquityPlatform />
             </TabsContent>
             
             <TabsContent value="about" className="mt-6">

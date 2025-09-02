@@ -3,18 +3,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Video, Users, ShoppingCart, Briefcase, TrendingUp, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
 
 const Services = () => {
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const { user } = useAuth();
+  
   const services = [
     {
       icon: Video,
-      title: "Video Conferencing",
-      description: "Connect with mentors and peers globally through our advanced video platform with real-time collaboration tools.",
+      title: "Webinars",
+      description: "Connect with mentors and peers globally through our advanced webinar platform with real-time collaboration tools.",
       color: "bg-gradient-primary",
       backgroundImage: "/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png",
-      features: ["HD Video Quality", "Screen Sharing", "Recording", "Global Connectivity"]
+      features: ["HD Video Quality", "Screen Sharing", "Recording", "Global Connectivity"],
+      route: "webinars"
     },
     {
       icon: Users,
@@ -22,7 +26,8 @@ const Services = () => {
       description: "Join exclusive business clubs and get paired with experienced mentors who understand your industry and goals.",
       color: "bg-gradient-gold",
       backgroundImage: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
-      features: ["AI-Powered Matching", "Industry Experts", "Group Sessions", "Personal Guidance"]
+      features: ["AI-Powered Matching", "Industry Experts", "Group Sessions", "Personal Guidance"],
+      route: "mentorship"
     },
     {
       icon: ShoppingCart,
@@ -30,7 +35,8 @@ const Services = () => {
       description: "Access global suppliers and manufacturers to source products and materials for your business at competitive rates.",
       color: "bg-gradient-primary",
       backgroundImage: "https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
-      features: ["Verified Suppliers", "Quality Assurance", "Competitive Pricing", "Global Network"]
+      features: ["Verified Suppliers", "Quality Assurance", "Competitive Pricing", "Global Network"],
+      route: "sourcing"
     },
     {
       icon: Briefcase,
@@ -38,7 +44,8 @@ const Services = () => {
       description: "Buy and sell products on our global marketplace and reach customers across 150+ countries worldwide.",
       color: "bg-gradient-gold",
       backgroundImage: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
-      features: ["Global Reach", "Payment Integration", "Marketing Tools", "Analytics Dashboard"]
+      features: ["Global Reach", "Payment Integration", "Marketing Tools", "Analytics Dashboard"],
+      route: "marketplace"
     },
     {
       icon: TrendingUp,
@@ -46,7 +53,8 @@ const Services = () => {
       description: "Buy and sell your shares through our collaboration platform with built-in pitch tools.",
       color: "bg-gradient-primary",
       backgroundImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80",
-      features: ["Investor Network", "Pitch Deck Builder", "Due Diligence", "Legal Support"]
+      features: ["Investor Network", "Pitch Deck Builder", "Due Diligence", "Legal Support"],
+      route: "equity"
     }
   ];
 
@@ -120,9 +128,19 @@ const Services = () => {
                     </ul>
                     <Button 
                       className="w-full bg-gradient-primary hover:opacity-90 text-white"
-                      onClick={() => setShowUpgrade(true)}
+                      onClick={() => {
+                        if (user && service.route) {
+                          // Navigate to service specific page for authenticated users
+                          const event = new CustomEvent('navigate-to-service', { 
+                            detail: { route: service.route } 
+                          });
+                          window.dispatchEvent(event);
+                        } else {
+                          setShowUpgrade(true);
+                        }
+                      }}
                     >
-                      Get Started
+                      {user ? 'Access Service' : 'Get Started'}
                     </Button>
                   </div>
                 </DialogContent>
