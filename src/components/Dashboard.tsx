@@ -22,6 +22,7 @@ const Dashboard = () => {
   const { isAdmin } = useAdminAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
+  const [visibleServiceTab, setVisibleServiceTab] = useState<string | null>(null);
 
   // Listen for admin tab requests from header
   useEffect(() => {
@@ -40,6 +41,7 @@ const Dashboard = () => {
     const handleServiceNavigation = (event: CustomEvent) => {
       const serviceRoute = event.detail.route;
       setActiveTab(serviceRoute);
+      setVisibleServiceTab(serviceRoute);
     };
 
     window.addEventListener('navigate-to-service', handleServiceNavigation as EventListener);
@@ -222,15 +224,19 @@ const Dashboard = () => {
         {/* Dashboard Tabs */}
         <div className="mt-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className={`grid w-full ${isAdmin ? 'grid-cols-11' : 'grid-cols-10'} ${activeTab.startsWith('webinars') || activeTab.startsWith('mentorship') || activeTab.startsWith('sourcing') || activeTab.startsWith('marketplace') || activeTab.startsWith('equity') ? 'overflow-x-auto' : ''}`}>
+            <TabsList className={`grid w-full ${
+              visibleServiceTab ? 
+                (isAdmin ? 'grid-cols-6' : 'grid-cols-5') : 
+                (isAdmin ? 'grid-cols-6' : 'grid-cols-5')
+            }`}>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="services">Services</TabsTrigger>
               <TabsTrigger value="courses">Courses</TabsTrigger>
-              <TabsTrigger value="webinars">Webinars</TabsTrigger>
-              <TabsTrigger value="mentorship">Mentorship</TabsTrigger>
-              <TabsTrigger value="sourcing">Sourcing</TabsTrigger>
-              <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
-              <TabsTrigger value="equity">Equity</TabsTrigger>
+              {visibleServiceTab === 'webinars' && <TabsTrigger value="webinars">Webinars</TabsTrigger>}
+              {visibleServiceTab === 'mentorship' && <TabsTrigger value="mentorship">Mentorship</TabsTrigger>}
+              {visibleServiceTab === 'sourcing' && <TabsTrigger value="sourcing">Sourcing</TabsTrigger>}
+              {visibleServiceTab === 'marketplace' && <TabsTrigger value="marketplace">Marketplace</TabsTrigger>}
+              {visibleServiceTab === 'equity' && <TabsTrigger value="equity">Equity</TabsTrigger>}
               <TabsTrigger value="about">About</TabsTrigger>
               <TabsTrigger value="contact">Contact</TabsTrigger>
               <TabsTrigger value="community">Community</TabsTrigger>
