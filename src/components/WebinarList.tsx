@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Video, Calendar, Clock, Users, ExternalLink, Copy } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 
 interface Webinar {
   id: string;
@@ -24,6 +25,7 @@ const WebinarList = () => {
   const [webinars, setWebinars] = useState<Webinar[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const { user, profile } = useAuth();
 
   useEffect(() => {
     fetchActiveWebinars();
@@ -31,11 +33,28 @@ const WebinarList = () => {
 
   const fetchActiveWebinars = async () => {
     try {
-      const { data, error } = await supabase
+      if (!user || !profile) {
+        setLoading(false);
+        return;
+      }
+
+      // Filter webinars based on user's business value
+      let tierQuery = supabase
         .from('video_conferences')
         .select('*')
-        .eq('is_active', true)
-        .order('scheduled_at', { ascending: true });
+        .eq('is_active', true);
+
+      // Basic values users can only access basic webinars
+      if (profile.business_tier === 'basic') {
+        tierQuery = tierQuery.or('title.ilike.%basic%,title.ilike.%free%,title.ilike.%foundation%');
+      }
+      // Premium values users can access both basic and premium webinars
+      else if (profile.business_tier === 'premium') {
+        tierQuery = tierQuery.or('title.ilike.%basic%,title.ilike.%free%,title.ilike.%foundation%,title.ilike.%premium%,title.ilike.%advanced%');
+      }
+      // Enterprise users can access all webinars
+      
+      const { data, error } = await tierQuery.order('scheduled_at', { ascending: true });
 
       if (error) throw error;
       setWebinars(data || []);
@@ -98,13 +117,26 @@ const WebinarList = () => {
             <Video className="h-5 w-5 text-primary" />
             <span>Live Webinars</span>
           </CardTitle>
-          <CardDescription>Join upcoming and live webinar sessions</CardDescription>
+          <CardDescription>
+            Join webinars available for your business values level
+            {profile && (
+              <Badge variant="outline" className="ml-2 text-xs">
+                {profile.business_tier === 'basic' ? 'Basic Values' : 
+                 profile.business_tier === 'premium' ? 'Premium Values' : 
+                 'Enterprise Values'}
+              </Badge>
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {webinars.length === 0 ? (
             <div className="text-center py-8">
               <Video className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">No active webinars scheduled</p>
+              <p className="text-muted-foreground">
+                {!user ? 'Please log in to view webinars' : 
+                 `No webinars available for your ${profile?.business_tier === 'basic' ? 'Basic Values' : 
+                 profile?.business_tier === 'premium' ? 'Premium Values' : 'Enterprise Values'} level`}
+              </p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

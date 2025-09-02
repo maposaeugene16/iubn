@@ -69,7 +69,7 @@ const PremiumUpgradeModal = ({ open, onOpenChange }: PremiumUpgradeModalProps) =
       <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-center text-2xl">
-            Choose Your <span className="bg-gradient-gold bg-clip-text text-transparent">Growth Plan</span>
+            Choose Your <span className="bg-gradient-gold bg-clip-text text-transparent">Business Values</span>
           </DialogTitle>
           <DialogDescription className="text-center">
             Unlock powerful features and accelerate your business growth
@@ -83,7 +83,7 @@ const PremiumUpgradeModal = ({ open, onOpenChange }: PremiumUpgradeModalProps) =
               <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
                 <Star className="h-6 w-6 text-muted-foreground" />
               </div>
-              <CardTitle className="text-xl">Basic</CardTitle>
+              <CardTitle className="text-xl">Basic Values</CardTitle>
               <div className="text-3xl font-bold">Free</div>
               <p className="text-sm text-muted-foreground">Businesses with sales below $500</p>
             </CardHeader>
@@ -122,7 +122,7 @@ const PremiumUpgradeModal = ({ open, onOpenChange }: PremiumUpgradeModalProps) =
               <div className="w-12 h-12 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-4">
                 <Crown className="h-6 w-6 text-white" />
               </div>
-              <CardTitle className="text-xl">Premium</CardTitle>
+              <CardTitle className="text-xl">Premium Values</CardTitle>
               <div className="text-3xl font-bold">$49<span className="text-lg font-normal">/mo</span></div>
               <p className="text-sm text-muted-foreground">Businesses with sales ranging $500 +</p>
             </CardHeader>
