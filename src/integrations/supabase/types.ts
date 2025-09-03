@@ -542,48 +542,6 @@ export type Database = {
         }
         Relationships: []
       }
-      services: {
-        Row: {
-          business_value: string
-          created_at: string
-          created_by: string | null
-          description: string | null
-          features: string[] | null
-          icon: string | null
-          id: string
-          is_active: boolean | null
-          name: string
-          route: string
-          updated_at: string
-        }
-        Insert: {
-          business_value?: string
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          features?: string[] | null
-          icon?: string | null
-          id?: string
-          is_active?: boolean | null
-          name: string
-          route: string
-          updated_at?: string
-        }
-        Update: {
-          business_value?: string
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          features?: string[] | null
-          icon?: string | null
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          route?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       sourcing_orders: {
         Row: {
           created_at: string
