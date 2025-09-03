@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield } from "lucide-react";
+import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
 import Courses from "@/components/Courses";
@@ -23,6 +23,11 @@ const Dashboard = () => {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [visibleServiceTab, setVisibleServiceTab] = useState<string | null>(null);
+
+  const handleBackToMain = () => {
+    setActiveTab("overview");
+    setVisibleServiceTab(null);
+  };
 
   // Listen for admin tab requests from header
   useEffect(() => {
@@ -223,32 +228,47 @@ const Dashboard = () => {
 
         {/* Dashboard Tabs */}
         <div className="mt-8">
+          {visibleServiceTab && (
+            <div className="mb-4">
+              <Button 
+                variant="outline" 
+                onClick={handleBackToMain}
+                className="flex items-center space-x-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to Main</span>
+              </Button>
+            </div>
+          )}
+          
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className={`grid w-full ${
               visibleServiceTab ? 
-                (isAdmin ? 'grid-cols-6' : 'grid-cols-5') : 
-                (isAdmin ? 'grid-cols-6' : 'grid-cols-5')
+                'grid-cols-2' : 
+                (isAdmin ? 'grid-cols-5' : 'grid-cols-4')
             }`}>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="services">Services</TabsTrigger>
-              <TabsTrigger value="courses">Courses</TabsTrigger>
+              {!visibleServiceTab && (
+                <>
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="services">Services</TabsTrigger>
+                  <TabsTrigger value="about">About</TabsTrigger>
+                  <TabsTrigger value="contact">Contact</TabsTrigger>
+                  {isAdmin && (
+                    <TabsTrigger 
+                      value="admin" 
+                      className="flex items-center space-x-1 bg-gradient-primary hover:bg-gradient-primary/90 text-primary-foreground data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground"
+                    >
+                      <Shield className="h-4 w-4" />
+                      <span>Admin</span>
+                    </TabsTrigger>
+                  )}
+                </>
+              )}
               {visibleServiceTab === 'webinars' && <TabsTrigger value="webinars">Webinars</TabsTrigger>}
               {visibleServiceTab === 'mentorship' && <TabsTrigger value="mentorship">Mentorship</TabsTrigger>}
               {visibleServiceTab === 'sourcing' && <TabsTrigger value="sourcing">Sourcing</TabsTrigger>}
               {visibleServiceTab === 'marketplace' && <TabsTrigger value="marketplace">Marketplace</TabsTrigger>}
               {visibleServiceTab === 'equity' && <TabsTrigger value="equity">Equity</TabsTrigger>}
-              <TabsTrigger value="about">About</TabsTrigger>
-              <TabsTrigger value="contact">Contact</TabsTrigger>
-              <TabsTrigger value="community">Community</TabsTrigger>
-              {isAdmin && (
-                <TabsTrigger 
-                  value="admin" 
-                  className="flex items-center space-x-1 bg-gradient-primary hover:bg-gradient-primary/90 text-primary-foreground data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground"
-                >
-                  <Shield className="h-4 w-4" />
-                  <span>Admin</span>
-                </TabsTrigger>
-              )}
             </TabsList>
             
             <TabsContent value="overview" className="mt-6">
@@ -371,10 +391,6 @@ const Dashboard = () => {
             
             <TabsContent value="services" className="mt-6">
               <Services />
-            </TabsContent>
-            
-            <TabsContent value="courses" className="mt-6">
-              <Courses />
             </TabsContent>
             
             <TabsContent value="webinars" className="mt-6">
