@@ -13,13 +13,15 @@ import { supabase } from '@/integrations/supabase/client';
 interface Service {
   id: string;
   name: string;
-  description: string;
-  business_value: 'basic' | 'premium' | 'enterprise';
-  icon: string;
+  description: string | null;
+  business_value: string;
+  icon: string | null;
   route: string;
   features: string[];
   is_active: boolean;
   created_at: string;
+  updated_at: string;
+  created_by: string | null;
 }
 
 const ServiceManagement = () => {
@@ -32,7 +34,7 @@ const ServiceManagement = () => {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    business_value: 'basic' as 'basic' | 'premium' | 'enterprise',
+    business_value: 'basic',
     icon: '',
     route: '',
     features: '',
@@ -112,9 +114,9 @@ const ServiceManagement = () => {
     setEditingService(service);
     setFormData({
       name: service.name,
-      description: service.description,
+      description: service.description || '',
       business_value: service.business_value,
-      icon: service.icon,
+      icon: service.icon || '',
       route: service.route,
       features: service.features.join(', '),
       is_active: service.is_active
@@ -256,7 +258,7 @@ const ServiceManagement = () => {
                   <Label htmlFor="business_value">Business Value Tier</Label>
                   <Select 
                     value={formData.business_value} 
-                    onValueChange={(value: 'basic' | 'premium' | 'enterprise') => 
+                    onValueChange={(value: string) => 
                       setFormData({ ...formData, business_value: value })
                     }
                   >
