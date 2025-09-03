@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Shield, BookOpen, Users, Video, Settings, BarChart3, Globe, Store, TrendingUp } from 'lucide-react';
+import { Shield, BookOpen, Users, Video, Settings, BarChart3, Globe, Store, TrendingUp, Zap } from 'lucide-react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import CourseManagement from './admin/CourseManagement';
 import LessonManagement from './admin/LessonManagement';
 import UserManagement from './admin/UserManagement';
 import AdminDashboard from './admin/AdminDashboard';
+import ServiceManagement from './admin/ServiceManagement';
 import WebinarManagement from './admin/WebinarManagement';
 import MentorshipManagement from './admin/MentorshipManagement';
 import SourcingManagement from './admin/SourcingManagement';
@@ -59,10 +60,14 @@ const AdminPanel = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-10">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-11">
             <TabsTrigger value="dashboard" className="flex items-center space-x-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Dashboard</span>
+            </TabsTrigger>
+            <TabsTrigger value="services" className="flex items-center space-x-2">
+              <Zap className="h-4 w-4" />
+              <span className="hidden sm:inline">Services</span>
             </TabsTrigger>
             <TabsTrigger value="courses" className="flex items-center space-x-2">
               <BookOpen className="h-4 w-4" />
@@ -106,6 +111,10 @@ const AdminPanel = () => {
 
           <TabsContent value="dashboard">
             <AdminDashboard />
+          </TabsContent>
+
+          <TabsContent value="services">
+            <ServiceManagement />
           </TabsContent>
 
           <TabsContent value="courses">

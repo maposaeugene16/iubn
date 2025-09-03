@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
-import Courses from "@/components/Courses";
 import Services from "@/components/Services";
 import Contact from "@/components/Contact";
 import AdminPanel from "@/components/AdminPanel";
@@ -158,7 +157,7 @@ const Dashboard = () => {
             </h1>
             <Badge className={`flex items-center space-x-1 ${getTierColor(profile?.business_tier)}`}>
               {getTierIcon(profile?.business_tier)}
-              <span>{profile?.business_tier?.toUpperCase() || 'BASIC'} TIER</span>
+              <span>{profile?.business_tier?.toUpperCase() || 'BASIC'} VALUES</span>
             </Badge>
           </div>
           <Button 
@@ -194,7 +193,7 @@ const Dashboard = () => {
                 <p className="font-medium">{user.email}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Business Tier</p>
+                <p className="text-sm text-muted-foreground">Business Values</p>
                 <Badge className={`${getTierColor(profile?.business_tier)} mt-1`}>
                   {profile?.business_tier?.toUpperCase() || 'BASIC'}
                 </Badge>
@@ -207,10 +206,10 @@ const Dashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Sparkles className="h-5 w-5" />
-                <span>Your Tier Features</span>
+                <span>Your Value Features</span>
               </CardTitle>
               <CardDescription>
-                Features available with your {profile?.business_tier || 'basic'} tier subscription
+                Features available with your {profile?.business_tier || 'basic'} values subscription
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -277,15 +276,15 @@ const Dashboard = () => {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-lg flex items-center space-x-2">
                       <BookOpen className="h-5 w-5 text-primary" />
-                      <span>Available Courses</span>
+                      <span>Available Services</span>
                     </CardTitle>
-                    <CardDescription>Explore courses for your tier</CardDescription>
+                    <CardDescription>Services for your business values</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-primary">
-                      {profile?.business_tier === 'basic' ? '12' : '25+'}
+                      {profile?.business_tier === 'basic' ? '2' : profile?.business_tier === 'premium' ? '4' : '5'}
                     </div>
-                    <p className="text-sm text-muted-foreground">courses available</p>
+                    <p className="text-sm text-muted-foreground">services available</p>
                   </CardContent>
                 </Card>
 
@@ -372,7 +371,7 @@ const Dashboard = () => {
                       onClick={() => {
                         toast({
                           title: "Premium Tools",
-                          description: `Access to exclusive ${profile?.business_tier} tier tools coming soon!`,
+                          description: `Access to exclusive ${profile?.business_tier} value tools coming soon!`,
                         });
                       }}
                     >
@@ -454,31 +453,6 @@ const Dashboard = () => {
               <Contact />
             </TabsContent>
             
-            <TabsContent value="community" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Community Hub</CardTitle>
-                  <CardDescription>Connect with fellow entrepreneurs and business owners</CardDescription>
-                </CardHeader>
-                <CardContent className="text-center py-8">
-                  <Building className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-xl font-semibold mb-2">Community Coming Soon</h3>
-                  <p className="text-muted-foreground mb-4">
-                    We're building an amazing community platform where you can connect, 
-                    share experiences, and grow together with other business owners.
-                  </p>
-                  <Button onClick={() => {
-                    toast({
-                      title: "Thanks for your interest!",
-                      description: "We'll notify you when the community launches.",
-                    });
-                  }}>
-                    Get Notified
-                  </Button>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
             {isAdmin && (
               <TabsContent value="admin" className="mt-6">
                 <AdminPanel />
