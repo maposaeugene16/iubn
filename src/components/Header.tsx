@@ -15,6 +15,7 @@ const Header = () => {
   const { isAdmin } = useAdminAuth();
 
   const navigation = [
+    { name: "Home", href: "#home" },
     { name: "Services", href: "#services" },
     { name: "Courses", href: "#courses" },
     { name: "About", href: "#about" },
@@ -27,6 +28,7 @@ const Header = () => {
     if (user) {
       // For authenticated users, handle dashboard tab navigation
       const tabMap: { [key: string]: string } = {
+        '#home': 'overview',
         '#services': 'services',
         '#courses': 'courses',
         '#about': 'about',
@@ -35,6 +37,11 @@ const Header = () => {
       
       const tabValue = tabMap[href];
       if (tabValue) {
+        // Reset service tabs when navigating to main tabs
+        if (tabValue !== 'services') {
+          window.dispatchEvent(new CustomEvent('reset-service-tabs'));
+        }
+        
         // Find and click the corresponding tab trigger
         const tabTrigger = document.querySelector(`[data-state="inactive"][value="${tabValue}"], [data-state="active"][value="${tabValue}"]`) as HTMLElement;
         if (tabTrigger) {
@@ -43,7 +50,11 @@ const Header = () => {
       }
     } else {
       // For non-authenticated users, scroll to sections
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      if (href === '#home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   };
 

@@ -15,6 +15,7 @@ import MentorshipPlatform from "@/components/MentorshipPlatform";
 import SourcingPlatform from "@/components/SourcingPlatform";
 import MarketplacePlatform from "@/components/MarketplacePlatform";
 import EquityPlatform from "@/components/EquityPlatform";
+import Courses from "@/components/Courses";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
@@ -39,6 +40,16 @@ const Dashboard = () => {
     window.addEventListener('admin-tab-request', handleAdminTabRequest);
     return () => window.removeEventListener('admin-tab-request', handleAdminTabRequest);
   }, [isAdmin]);
+
+  // Listen for reset service tabs event from header
+  useEffect(() => {
+    const handleResetServiceTabs = () => {
+      setVisibleServiceTab(null);
+    };
+
+    window.addEventListener('reset-service-tabs', handleResetServiceTabs);
+    return () => window.removeEventListener('reset-service-tabs', handleResetServiceTabs);
+  }, []);
 
   // Listen for service navigation from services page
   useEffect(() => {
@@ -244,12 +255,13 @@ const Dashboard = () => {
             <TabsList className={`grid w-full ${
               visibleServiceTab ? 
                 'grid-cols-2' : 
-                (isAdmin ? 'grid-cols-5' : 'grid-cols-4')
+                (isAdmin ? 'grid-cols-6' : 'grid-cols-5')
             }`}>
               {!visibleServiceTab && (
                 <>
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="services">Services</TabsTrigger>
+                  <TabsTrigger value="courses">Courses</TabsTrigger>
                   <TabsTrigger value="about">About</TabsTrigger>
                   <TabsTrigger value="contact">Contact</TabsTrigger>
                   {isAdmin && (
@@ -390,6 +402,10 @@ const Dashboard = () => {
             
             <TabsContent value="services" className="mt-6">
               <Services />
+            </TabsContent>
+            
+            <TabsContent value="courses" className="mt-6">
+              <Courses />
             </TabsContent>
             
             <TabsContent value="webinars" className="mt-6">
