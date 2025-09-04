@@ -500,6 +500,33 @@ export type Database = {
           },
         ]
       }
+      page_visitors: {
+        Row: {
+          id: string
+          referrer: string | null
+          session_id: string | null
+          user_agent: string | null
+          visited_at: string
+          visitor_ip: string | null
+        }
+        Insert: {
+          id?: string
+          referrer?: string | null
+          session_id?: string | null
+          user_agent?: string | null
+          visited_at?: string
+          visitor_ip?: string | null
+        }
+        Update: {
+          id?: string
+          referrer?: string | null
+          session_id?: string | null
+          user_agent?: string | null
+          visited_at?: string
+          visitor_ip?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           business_tier: string | null
@@ -541,6 +568,56 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      recorded_webinars: {
+        Row: {
+          conference_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_published: boolean | null
+          recorded_at: string
+          recording_duration_minutes: number | null
+          recording_file_name: string | null
+          recording_url: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          conference_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean | null
+          recorded_at?: string
+          recording_duration_minutes?: number | null
+          recording_file_name?: string | null
+          recording_url: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean | null
+          recorded_at?: string
+          recording_duration_minutes?: number | null
+          recording_file_name?: string | null
+          recording_url?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recorded_webinars_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "video_conferences"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       services: {
         Row: {

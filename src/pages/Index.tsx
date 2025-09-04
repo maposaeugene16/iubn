@@ -6,9 +6,13 @@ import Courses from "@/components/Courses";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Dashboard from "@/components/Dashboard";
+import usePageTracking from "@/hooks/usePageTracking";
 
 const Index = () => {
   const { user, loading } = useAuth();
+  
+  // Track page visits for analytics
+  usePageTracking();
 
   if (loading) {
     return (

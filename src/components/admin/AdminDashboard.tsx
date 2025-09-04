@@ -1,49 +1,266 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, Users, Video, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { BookOpen, Users, Video, TrendingUp, UserCheck, MessageSquare, Eye, PlayCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 interface DashboardStats {
   totalCourses: number;
   totalLessons: number;
   totalUsers: number;
   totalEnrollments: number;
+  pendingClubRequests: number;
+  pendingMentorshipRequests: number;
+  totalVisitors: number;
+  recordedWebinars: number;
+}
+
+interface ClubRequest {
+  id: string;
+  club_id: string;
+  user_id: string;
+  status: string;
+  joined_at: string;
+  club_name: string;
+  user_name: string;
+}
+
+interface MentorshipRequest {
+  id: string;
+  mentee_id: string;
+  mentor_id: string;
+  status: string;
+  message: string;
+  created_at: string;
+  mentee_name: string;
+  mentor_name: string;
+}
+
+interface RecordedWebinar {
+  id: string;
+  title: string;
+  description: string;
+  recording_url: string;
+  recorded_at: string;
+  is_published: boolean;
 }
 
 const AdminDashboard = () => {
+  const { toast } = useToast();
   const [stats, setStats] = useState<DashboardStats>({
     totalCourses: 0,
     totalLessons: 0,
     totalUsers: 0,
-    totalEnrollments: 0
+    totalEnrollments: 0,
+    pendingClubRequests: 0,
+    pendingMentorshipRequests: 0,
+    totalVisitors: 0,
+    recordedWebinars: 0
   });
   const [loading, setLoading] = useState(true);
+  const [clubRequests, setClubRequests] = useState<ClubRequest[]>([]);
+  const [mentorshipRequests, setMentorshipRequests] = useState<MentorshipRequest[]>([]);
+  const [recordedWebinars, setRecordedWebinars] = useState<RecordedWebinar[]>([]);
 
   useEffect(() => {
-    const fetchStats = async () => {
+    const fetchData = async () => {
       try {
-        const [coursesData, lessonsData, usersData, enrollmentsData] = await Promise.all([
+        const [
+          coursesData, 
+          lessonsData, 
+          usersData, 
+          enrollmentsData,
+          clubRequestsData,
+          mentorshipRequestsData,
+          visitorsData,
+          recordedWebinarsData
+        ] = await Promise.all([
           supabase.from('courses').select('id', { count: 'exact' }),
           supabase.from('lessons').select('id', { count: 'exact' }),
           supabase.from('profiles').select('id', { count: 'exact' }),
-          supabase.from('course_enrollments').select('id', { count: 'exact' })
+          supabase.from('course_enrollments').select('id', { count: 'exact' }),
+          supabase.from('club_memberships').select('id', { count: 'exact' }).eq('status', 'pending'),
+          supabase.from('mentorship_requests').select('id', { count: 'exact' }).eq('status', 'pending'),
+          supabase.from('page_visitors').select('id', { count: 'exact' }),
+          supabase.from('recorded_webinars').select('id', { count: 'exact' })
+        ]);
+
+        // Fetch detailed requests - simplified queries to avoid relation issues
+        const [clubRequestsDetails, mentorshipRequestsDetails, recordedWebinarsDetails] = await Promise.all([
+          supabase.from('club_memberships')
+            .select('*')
+            .eq('status', 'pending'),
+          supabase.from('mentorship_requests')
+            .select('*')
+            .eq('status', 'pending'),
+          supabase.from('recorded_webinars')
+            .select('*')
+            .order('recorded_at', { ascending: false })
+            .limit(10)
         ]);
 
         setStats({
           totalCourses: coursesData.count || 0,
           totalLessons: lessonsData.count || 0,
           totalUsers: usersData.count || 0,
-          totalEnrollments: enrollmentsData.count || 0
+          totalEnrollments: enrollmentsData.count || 0,
+          pendingClubRequests: clubRequestsData.count || 0,
+          pendingMentorshipRequests: mentorshipRequestsData.count || 0,
+          totalVisitors: visitorsData.count || 0,
+          recordedWebinars: recordedWebinarsData.count || 0
         });
+
+        if (clubRequestsDetails.data) {
+          // Get club and user details separately
+          const clubIds = [...new Set(clubRequestsDetails.data.map(req => req.club_id))];
+          const userIds = [...new Set(clubRequestsDetails.data.map(req => req.user_id))];
+          
+          const [clubDetails, userDetails] = await Promise.all([
+            supabase.from('business_clubs').select('id, name').in('id', clubIds),
+            supabase.from('profiles').select('user_id, first_name, last_name').in('user_id', userIds)
+          ]);
+
+          setClubRequests(clubRequestsDetails.data.map(req => {
+            const club = clubDetails.data?.find(c => c.id === req.club_id);
+            const user = userDetails.data?.find(u => u.user_id === req.user_id);
+            
+            return {
+              id: req.id,
+              club_id: req.club_id,
+              user_id: req.user_id,
+              status: req.status,
+              joined_at: req.joined_at,
+              club_name: club?.name || 'Unknown Club',
+              user_name: `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User'
+            };
+          }));
+        }
+
+        if (mentorshipRequestsDetails.data) {
+          // Get user details for mentees
+          const menteeIds = [...new Set(mentorshipRequestsDetails.data.map(req => req.mentee_id))];
+          const userDetails = await supabase
+            .from('profiles')
+            .select('user_id, first_name, last_name')
+            .in('user_id', menteeIds);
+
+          setMentorshipRequests(mentorshipRequestsDetails.data.map(req => {
+            const user = userDetails.data?.find(u => u.user_id === req.mentee_id);
+            
+            return {
+              id: req.id,
+              mentee_id: req.mentee_id,
+              mentor_id: req.mentor_id,
+              status: req.status,
+              message: req.message,
+              created_at: req.created_at,
+              mentee_name: `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User',
+              mentor_name: 'Mentor'
+            };
+          }));
+        }
+
+        if (recordedWebinarsDetails.data) {
+          setRecordedWebinars(recordedWebinarsDetails.data);
+        }
+
       } catch (error) {
-        console.error('Error fetching dashboard stats:', error);
+        console.error('Error fetching dashboard data:', error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchStats();
+    fetchData();
   }, []);
+
+  const handleClubRequestAction = async (requestId: string, action: 'approved' | 'rejected') => {
+    try {
+      const { error } = await supabase
+        .from('club_memberships')
+        .update({ status: action })
+        .eq('id', requestId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: `Club request ${action} successfully`
+      });
+
+      // Refresh data
+      setClubRequests(prev => prev.filter(req => req.id !== requestId));
+      setStats(prev => ({ ...prev, pendingClubRequests: prev.pendingClubRequests - 1 }));
+    } catch (error) {
+      console.error('Error updating club request:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update club request",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleMentorshipRequestAction = async (requestId: string, action: 'approved' | 'rejected') => {
+    try {
+      const { error } = await supabase
+        .from('mentorship_requests')
+        .update({ status: action })
+        .eq('id', requestId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: `Mentorship request ${action} successfully`
+      });
+
+      // Refresh data
+      setMentorshipRequests(prev => prev.filter(req => req.id !== requestId));
+      setStats(prev => ({ ...prev, pendingMentorshipRequests: prev.pendingMentorshipRequests - 1 }));
+    } catch (error) {
+      console.error('Error updating mentorship request:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update mentorship request",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleToggleWebinarPublish = async (webinarId: string, isPublished: boolean) => {
+    try {
+      const { error } = await supabase
+        .from('recorded_webinars')
+        .update({ is_published: !isPublished })
+        .eq('id', webinarId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: `Webinar ${!isPublished ? 'published' : 'unpublished'} successfully`
+      });
+
+      // Refresh data
+      setRecordedWebinars(prev => 
+        prev.map(webinar => 
+          webinar.id === webinarId 
+            ? { ...webinar, is_published: !isPublished }
+            : webinar
+        )
+      );
+    } catch (error) {
+      console.error('Error updating webinar:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update webinar",
+        variant: "destructive"
+      });
+    }
+  };
 
   const statCards = [
     {
@@ -69,13 +286,37 @@ const AdminDashboard = () => {
       value: stats.totalEnrollments,
       icon: TrendingUp,
       description: 'Course enrollments'
+    },
+    {
+      title: 'Pending Club Requests',
+      value: stats.pendingClubRequests,
+      icon: UserCheck,
+      description: 'Awaiting approval'
+    },
+    {
+      title: 'Mentorship Requests',
+      value: stats.pendingMentorshipRequests,
+      icon: MessageSquare,
+      description: 'Pending review'
+    },
+    {
+      title: 'Page Visitors',
+      value: stats.totalVisitors,
+      icon: Eye,
+      description: 'Total visits tracked'
+    },
+    {
+      title: 'Recorded Webinars',
+      value: stats.recordedWebinars,
+      icon: PlayCircle,
+      description: 'Available recordings'
     }
   ];
 
   if (loading) {
     return (
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {[...Array(4)].map((_, i) => (
+        {[...Array(8)].map((_, i) => (
           <Card key={i}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <div className="h-4 bg-muted animate-pulse rounded w-24"></div>
@@ -109,18 +350,135 @@ const AdminDashboard = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
+        {/* Club Membership Requests */}
         <Card className="shadow-elegant">
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest system activities</CardDescription>
+            <CardTitle>Pending Club Requests</CardTitle>
+            <CardDescription>Club membership requests awaiting approval</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground text-center py-8">
-              Activity feed coming soon...
-            </p>
+            {clubRequests.length > 0 ? (
+              <div className="space-y-4">
+                {clubRequests.slice(0, 5).map((request) => (
+                  <div key={request.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div>
+                      <p className="font-medium">{request.user_name}</p>
+                      <p className="text-sm text-muted-foreground">wants to join {request.club_name}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        onClick={() => handleClubRequestAction(request.id, 'approved')}
+                      >
+                        Approve
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleClubRequestAction(request.id, 'rejected')}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-8">
+                No pending club requests
+              </p>
+            )}
           </CardContent>
         </Card>
 
+        {/* Mentorship Requests */}
+        <Card className="shadow-elegant">
+          <CardHeader>
+            <CardTitle>Mentorship Requests</CardTitle>
+            <CardDescription>Mentorship requests awaiting approval</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {mentorshipRequests.length > 0 ? (
+              <div className="space-y-4">
+                {mentorshipRequests.slice(0, 5).map((request) => (
+                  <div key={request.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex-1">
+                      <p className="font-medium">{request.mentee_name}</p>
+                      <p className="text-sm text-muted-foreground line-clamp-2">{request.message}</p>
+                    </div>
+                    <div className="flex gap-2 ml-4">
+                      <Button 
+                        size="sm"
+                        onClick={() => handleMentorshipRequestAction(request.id, 'approved')}
+                      >
+                        Approve
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleMentorshipRequestAction(request.id, 'rejected')}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-8">
+                No pending mentorship requests
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Recorded Webinars */}
+        <Card className="shadow-elegant">
+          <CardHeader>
+            <CardTitle>Recorded Webinars</CardTitle>
+            <CardDescription>Manage webinar recordings</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {recordedWebinars.length > 0 ? (
+              <div className="space-y-4">
+                {recordedWebinars.slice(0, 5).map((webinar) => (
+                  <div key={webinar.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex-1">
+                      <p className="font-medium">{webinar.title}</p>
+                      <p className="text-sm text-muted-foreground">{webinar.description}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge variant={webinar.is_published ? "default" : "secondary"}>
+                          {webinar.is_published ? "Published" : "Draft"}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="flex gap-2 ml-4">
+                      <Button 
+                        size="sm"
+                        variant="outline"
+                        onClick={() => window.open(webinar.recording_url, '_blank')}
+                      >
+                        View
+                      </Button>
+                      <Button 
+                        size="sm"
+                        onClick={() => handleToggleWebinarPublish(webinar.id, webinar.is_published)}
+                      >
+                        {webinar.is_published ? "Unpublish" : "Publish"}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-8">
+                No recorded webinars available
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* System Status */}
         <Card className="shadow-elegant">
           <CardHeader>
             <CardTitle>System Status</CardTitle>
@@ -139,6 +497,10 @@ const AdminDashboard = () => {
               <div className="flex items-center justify-between">
                 <span className="text-sm">Storage</span>
                 <span className="text-sm text-green-600 font-medium">Available</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm">Visitor Tracking</span>
+                <span className="text-sm text-green-600 font-medium">Active</span>
               </div>
             </div>
           </CardContent>
