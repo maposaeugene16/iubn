@@ -11,13 +11,7 @@ import { toast } from 'sonner';
 import { Palette, Type, Layout } from 'lucide-react';
 
 export const SystemSettingsManagement = () => {
-  const systemSettings = useSystemSettings();
-  
-  if (!systemSettings) {
-    return <div>Loading system settings provider...</div>;
-  }
-  
-  const { settings, updateSetting, loading, refreshSettings } = systemSettings;
+  const { settings, updateSetting, loading, refreshSettings } = useSystemSettings();
   const [contentSettings, setContentSettings] = useState<Record<string, string>>({});
   const [themeSettings, setThemeSettings] = useState<Record<string, string>>({});
 

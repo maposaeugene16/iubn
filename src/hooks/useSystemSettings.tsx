@@ -17,7 +17,13 @@ interface SystemSettingsContextType {
   refreshSettings: () => Promise<void>;
 }
 
-const SystemSettingsContext = createContext<SystemSettingsContextType | undefined>(undefined);
+const SystemSettingsContext = createContext<SystemSettingsContextType>({
+  settings: [],
+  getSetting: () => null,
+  updateSetting: async () => {},
+  loading: false,
+  refreshSettings: async () => {},
+});
 
 export const SystemSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<SystemSetting[]>([]);
@@ -90,8 +96,5 @@ export const SystemSettingsProvider = ({ children }: { children: ReactNode }) =>
 
 export const useSystemSettings = () => {
   const context = useContext(SystemSettingsContext);
-  if (context === undefined) {
-    throw new Error('useSystemSettings must be used within a SystemSettingsProvider');
-  }
   return context;
 };
