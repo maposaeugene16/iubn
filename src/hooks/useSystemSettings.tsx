@@ -25,15 +25,21 @@ export const SystemSettingsProvider = ({ children }: { children: ReactNode }) =>
 
   const fetchSettings = async () => {
     try {
+      setLoading(true);
       const { data, error } = await supabase
         .from('system_settings')
         .select('*')
         .order('section', { ascending: true });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
       setSettings((data || []) as SystemSetting[]);
     } catch (error) {
       console.error('Error fetching system settings:', error);
+      // Set empty array on error to prevent crash
+      setSettings([]);
     } finally {
       setLoading(false);
     }
