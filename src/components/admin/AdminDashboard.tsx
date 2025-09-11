@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { BookOpen, Users, Video, TrendingUp, UserCheck, MessageSquare, Eye, PlayCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { SystemSettingsManagement } from './SystemSettingsManagement';
 
 interface DashboardStats {
   totalCourses: number;

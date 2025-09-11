@@ -14,6 +14,7 @@ import MentorshipManagement from './admin/MentorshipManagement';
 import SourcingManagement from './admin/SourcingManagement';
 import MarketplaceManagement from './admin/MarketplaceManagement';
 import EquityManagement from './admin/EquityManagement';
+import { SystemSettingsManagement } from './admin/SystemSettingsManagement';
 
 const AdminPanel = () => {
   const { userRole, isAdmin, isSuperAdmin, roleLoading } = useAdminAuth();
@@ -152,17 +153,7 @@ const AdminPanel = () => {
           )}
 
           <TabsContent value="settings">
-            <Card>
-              <CardHeader>
-                <CardTitle>System Settings</CardTitle>
-                <CardDescription>
-                  Configure system-wide settings and preferences.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">Settings panel coming soon...</p>
-              </CardContent>
-            </Card>
+            <SystemSettingsManagement />
           </TabsContent>
         </Tabs>
       </div>
