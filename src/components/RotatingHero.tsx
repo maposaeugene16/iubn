@@ -76,7 +76,7 @@ const Hero = () => {
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-2xl">
                     <DialogHeader>
-                      <DialogTitle>IUBN Global Connect Demo</DialogTitle>
+                      <DialogTitle>IUBN Demo</DialogTitle>
                       <DialogDescription>
                         Discover how our platform transforms student businesses into global enterprises.
                       </DialogDescription>
@@ -130,7 +130,7 @@ const Hero = () => {
                 IUBN
               </h1>
               <p className="text-3xl sm:text-4xl md:text-5xl font-semibold text-white/80">
-                Global Connect
+                IUBN
               </p>
             </div>
           </div>

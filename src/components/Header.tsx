@@ -69,7 +69,7 @@ const Header = () => {
               className="h-12 w-auto object-contain"
             />
             <div className="hidden sm:block">
-              <h1 className="text-lg font-bold text-foreground">Global Connect</h1>
+              <h1 className="text-lg font-bold text-foreground">IUBN</h1>
               <p className="text-xs text-muted-foreground">Universities Business Network</p>
             </div>
           </div>
@@ -158,7 +158,7 @@ const Header = () => {
                     />
                     <div>
                       <h2 className="font-bold text-foreground">IUBN</h2>
-                      <p className="text-xs text-muted-foreground">Global Connect</p>
+                      <p className="text-xs text-muted-foreground">Universities Business Network</p>
                     </div>
                   </div>
                   

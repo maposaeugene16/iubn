@@ -431,14 +431,14 @@ const Dashboard = () => {
             <TabsContent value="about" className="mt-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>About IUBN Global Connect</CardTitle>
+                  <CardTitle>About IUBN</CardTitle>
                   <CardDescription>Promoting Global Relevance to Businesses Through Tech</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div>
                     <h3 className="text-lg font-semibold mb-2">Our Mission</h3>
                     <p className="text-muted-foreground">
-                      IUBN Global Connect is dedicated to empowering businesses worldwide through innovative 
+                      IUBN is dedicated to empowering businesses worldwide through innovative 
                       technology solutions and educational resources. We bridge the gap between traditional 
                       business practices and modern digital transformation.
                     </p>

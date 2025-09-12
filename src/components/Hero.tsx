@@ -62,7 +62,7 @@ const Hero = () => {
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-2xl">
                   <DialogHeader>
-                    <DialogTitle>IUBN Global Connect Demo</DialogTitle>
+                    <DialogTitle>IUBN Demo</DialogTitle>
                     <DialogDescription>
                       Discover how our platform transforms student businesses into global enterprises.
                     </DialogDescription>

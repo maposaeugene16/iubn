@@ -23,7 +23,7 @@ const Footer = () => {
                 className="h-12 w-auto object-contain"
               />
               <div>
-                <h3 className="text-lg lg:text-xl font-bold text-foreground">Global Connect</h3>
+                <h3 className="text-lg lg:text-xl font-bold text-foreground">IUBN</h3>
                 <p className="text-xs text-muted-foreground">Universities Business Network</p>
               </div>
             </div>
@@ -76,7 +76,7 @@ const Footer = () => {
 
         <div className="border-t border-border mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
           <p className="text-sm text-muted-foreground text-center sm:text-left">
-            &copy; 2024 IUBN Global Connect. All rights reserved. Proudly serving entrepreneurs in Zimbabwe and worldwide.
+            &copy; 2024 IUBN. All rights reserved. Proudly serving entrepreneurs in Zimbabwe and worldwide.
           </p>
           <div className="flex items-center space-x-4 text-sm text-muted-foreground">
             <button onClick={() => setShowLogin(true)} className="hover:text-primary transition-colors">Privacy</button>

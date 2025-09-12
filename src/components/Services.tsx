@@ -129,6 +129,12 @@ const Services = () => {
                     <Button 
                       className="w-full bg-gradient-primary hover:opacity-90 text-white"
                       onClick={() => {
+                        // Services on hold: sourcing, marketplace, equity
+                        if (['sourcing', 'marketplace', 'equity'].includes(service.route)) {
+                          alert('Service Coming Soon!\n\nThis service is currently under development and will be available soon. Thank you for your patience!');
+                          return;
+                        }
+                        
                         if (user && service.route) {
                           // Navigate to service specific page for authenticated users
                           const event = new CustomEvent('navigate-to-service', { 
@@ -140,7 +146,10 @@ const Services = () => {
                         }
                       }}
                     >
-                      {user ? 'Access Service' : 'Get Started'}
+                      {['sourcing', 'marketplace', 'equity'].includes(service.route) 
+                        ? 'Coming Soon' 
+                        : (user ? 'Access Service' : 'Get Started')
+                      }
                     </Button>
                   </div>
                 </DialogContent>

@@ -92,7 +92,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
       
       toast({
         title: "Login Successful!",
-        description: "Welcome back to IUBN Global Connect.",
+        description: "Welcome back to IUBN.",
       });
       onOpenChange(false);
     } catch (error: any) {
@@ -167,8 +167,8 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
       toast({
         title: "Account Created!",
         description: companyDocument 
-          ? "Welcome to IUBN Global Connect. Your company document has been uploaded for verification." 
-          : "Welcome to IUBN Global Connect. Please check your email to verify your account.",
+          ? "Welcome to IUBN. Your company document has been uploaded for verification." 
+          : "Welcome to IUBN. Please check your email to verify your account.",
       });
       onOpenChange(false);
     } catch (error: any) {
@@ -187,7 +187,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-center">Welcome to IUBN Global Connect</DialogTitle>
+          <DialogTitle className="text-center">Welcome to IUBN</DialogTitle>
           <DialogDescription className="text-center">
             Join thousands of student entrepreneurs worldwide
           </DialogDescription>
