@@ -14,6 +14,7 @@ interface DashboardStats {
   totalEnrollments: number;
   pendingClubRequests: number;
   pendingMentorshipRequests: number;
+  pendingMentorApplications: number;
   totalVisitors: number;
   recordedWebinars: number;
 }
@@ -39,6 +40,20 @@ interface MentorshipRequest {
   mentor_name: string;
 }
 
+interface MentorApplication {
+  id: string;
+  user_id: string;
+  expertise: string[];
+  experience_years: number;
+  industry: string;
+  bio: string;
+  hourly_rate: number;
+  availability: string;
+  is_verified: boolean;
+  created_at: string;
+  user_name: string;
+}
+
 interface RecordedWebinar {
   id: string;
   title: string;
@@ -57,12 +72,14 @@ const AdminDashboard = () => {
     totalEnrollments: 0,
     pendingClubRequests: 0,
     pendingMentorshipRequests: 0,
+    pendingMentorApplications: 0,
     totalVisitors: 0,
     recordedWebinars: 0
   });
   const [loading, setLoading] = useState(true);
   const [clubRequests, setClubRequests] = useState<ClubRequest[]>([]);
   const [mentorshipRequests, setMentorshipRequests] = useState<MentorshipRequest[]>([]);
+  const [mentorApplications, setMentorApplications] = useState<MentorApplication[]>([]);
   const [recordedWebinars, setRecordedWebinars] = useState<RecordedWebinar[]>([]);
 
   useEffect(() => {
@@ -75,6 +92,7 @@ const AdminDashboard = () => {
           enrollmentsData,
           clubRequestsData,
           mentorshipRequestsData,
+          mentorApplicationsData,
           visitorsData,
           recordedWebinarsData
         ] = await Promise.all([
@@ -84,18 +102,23 @@ const AdminDashboard = () => {
           supabase.from('course_enrollments').select('id', { count: 'exact' }),
           supabase.from('club_memberships').select('id', { count: 'exact' }).eq('status', 'pending'),
           supabase.from('mentorship_requests').select('id', { count: 'exact' }).eq('status', 'pending'),
+          supabase.from('mentors').select('id', { count: 'exact' }).eq('is_verified', false),
           supabase.from('page_visitors').select('id', { count: 'exact' }),
           supabase.from('recorded_webinars').select('id', { count: 'exact' })
         ]);
 
         // Fetch detailed requests - simplified queries to avoid relation issues
-        const [clubRequestsDetails, mentorshipRequestsDetails, recordedWebinarsDetails] = await Promise.all([
+        const [clubRequestsDetails, mentorshipRequestsDetails, mentorApplicationsDetails, recordedWebinarsDetails] = await Promise.all([
           supabase.from('club_memberships')
             .select('*')
             .eq('status', 'pending'),
           supabase.from('mentorship_requests')
             .select('*')
             .eq('status', 'pending'),
+          supabase.from('mentors')
+            .select('*')
+            .eq('is_verified', false)
+            .order('created_at', { ascending: false }),
           supabase.from('recorded_webinars')
             .select('*')
             .order('recorded_at', { ascending: false })
@@ -109,6 +132,7 @@ const AdminDashboard = () => {
           totalEnrollments: enrollmentsData.count || 0,
           pendingClubRequests: clubRequestsData.count || 0,
           pendingMentorshipRequests: mentorshipRequestsData.count || 0,
+          pendingMentorApplications: mentorApplicationsData.count || 0,
           totalVisitors: visitorsData.count || 0,
           recordedWebinars: recordedWebinarsData.count || 0
         });
@@ -159,6 +183,33 @@ const AdminDashboard = () => {
               created_at: req.created_at,
               mentee_name: `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User',
               mentor_name: 'Mentor'
+            };
+          }));
+        }
+
+        if (mentorApplicationsDetails.data) {
+          // Get user details for mentor applicants
+          const applicantIds = [...new Set(mentorApplicationsDetails.data.map(app => app.user_id))];
+          const userDetails = await supabase
+            .from('profiles')
+            .select('user_id, first_name, last_name')
+            .in('user_id', applicantIds);
+
+          setMentorApplications(mentorApplicationsDetails.data.map(app => {
+            const user = userDetails.data?.find(u => u.user_id === app.user_id);
+            
+            return {
+              id: app.id,
+              user_id: app.user_id,
+              expertise: app.expertise,
+              experience_years: app.experience_years,
+              industry: app.industry,
+              bio: app.bio,
+              hourly_rate: app.hourly_rate,
+              availability: app.availability,
+              is_verified: app.is_verified,
+              created_at: app.created_at,
+              user_name: `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User'
             };
           }));
         }
@@ -240,6 +291,46 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleMentorApplicationAction = async (applicationId: string, action: 'approved' | 'rejected') => {
+    try {
+      if (action === 'approved') {
+        // Approve mentor application by setting is_verified to true
+        const { error } = await supabase
+          .from('mentors')
+          .update({ is_verified: true })
+          .eq('id', applicationId);
+
+        if (error) throw error;
+      } else {
+        // Reject mentor application by deleting the record
+        const { error } = await supabase
+          .from('mentors')
+          .delete()
+          .eq('id', applicationId);
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: "Success",
+        description: action === 'approved' 
+          ? "Mentor application approved - user is now a verified mentor!" 
+          : "Mentor application rejected"
+      });
+
+      // Refresh data
+      setMentorApplications(prev => prev.filter(app => app.id !== applicationId));
+      setStats(prev => ({ ...prev, pendingMentorApplications: prev.pendingMentorApplications - 1 }));
+    } catch (error) {
+      console.error('Error updating mentor application:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update mentor application",
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleToggleWebinarPublish = async (webinarId: string, isPublished: boolean) => {
     try {
       const { error } = await supabase
@@ -308,6 +399,12 @@ const AdminDashboard = () => {
       value: stats.pendingMentorshipRequests,
       icon: MessageSquare,
       description: 'Pending review'
+    },
+    {
+      title: 'Mentor Applications',
+      value: stats.pendingMentorApplications,
+      icon: UserCheck,
+      description: 'Awaiting verification'
     },
     {
       title: 'Page Visitors',
@@ -396,6 +493,55 @@ const AdminDashboard = () => {
             ) : (
               <p className="text-muted-foreground text-center py-8">
                 No pending club requests
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Mentor Applications */}
+        <Card className="shadow-elegant">
+          <CardHeader>
+            <CardTitle>Mentor Applications</CardTitle>
+            <CardDescription>New mentor applications awaiting verification</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {mentorApplications.length > 0 ? (
+              <div className="space-y-4">
+                {mentorApplications.slice(0, 5).map((application) => (
+                  <div key={application.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex-1">
+                      <p className="font-medium">{application.user_name}</p>
+                      <p className="text-sm text-muted-foreground">{application.industry} • {application.experience_years} years</p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {application.expertise.slice(0, 3).map((skill, index) => (
+                          <Badge key={index} variant="outline" className="text-xs">
+                            {skill}
+                          </Badge>
+                        ))}
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">${application.hourly_rate}/hr • {application.availability}</p>
+                    </div>
+                    <div className="flex gap-2 ml-4">
+                      <Button 
+                        size="sm"
+                        onClick={() => handleMentorApplicationAction(application.id, 'approved')}
+                      >
+                        Approve
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleMentorApplicationAction(application.id, 'rejected')}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-8">
+                No pending mentor applications
               </p>
             )}
           </CardContent>
