@@ -179,16 +179,25 @@ const AdminDashboard = () => {
 
   const handleClubRequestAction = async (requestId: string, action: 'approved' | 'rejected') => {
     try {
+      const updateData: any = { status: action };
+      
+      // If approved, automatically set joined_at timestamp to make user a member
+      if (action === 'approved') {
+        updateData.joined_at = new Date().toISOString();
+      }
+
       const { error } = await supabase
         .from('club_memberships')
-        .update({ status: action })
+        .update(updateData)
         .eq('id', requestId);
 
       if (error) throw error;
 
       toast({
         title: "Success",
-        description: `Club request ${action} successfully`
+        description: action === 'approved' 
+          ? "Club request approved - user is now a member!" 
+          : "Club request rejected"
       });
 
       // Refresh data
