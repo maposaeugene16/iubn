@@ -16,37 +16,21 @@ const Header = () => {
 
   const navigation = [
     { name: "Home", href: "#home" },
-    { name: "Services", href: "#services" },
-    { name: "Courses", href: "#courses" },
-    { name: "About", href: "#about" },
-    { name: "Contact", href: "#contact" }
+    ...(user ? [] : [
+      { name: "Services", href: "#services" },
+      { name: "Courses", href: "#courses" },
+      { name: "About", href: "#about" },
+      { name: "Contact", href: "#contact" }
+    ])
   ];
 
   const handleNavClick = (href: string) => {
     setIsOpen(false);
     
     if (user) {
-      // For authenticated users, handle dashboard tab navigation
-      const tabMap: { [key: string]: string } = {
-        '#home': 'overview',
-        '#services': 'services',
-        '#courses': 'courses',
-        '#about': 'about',
-        '#contact': 'contact'
-      };
-      
-      const tabValue = tabMap[href];
-      if (tabValue) {
-        // Reset service tabs when navigating to main tabs
-        if (tabValue !== 'services') {
-          window.dispatchEvent(new CustomEvent('reset-service-tabs'));
-        }
-        
-        // Find and click the corresponding tab trigger
-        const tabTrigger = document.querySelector(`[data-state="inactive"][value="${tabValue}"], [data-state="active"][value="${tabValue}"]`) as HTMLElement;
-        if (tabTrigger) {
-          tabTrigger.click();
-        }
+      // For authenticated users, home should redirect to landing page
+      if (href === '#home') {
+        window.location.href = '/';
       }
     } else {
       // For non-authenticated users, scroll to sections
