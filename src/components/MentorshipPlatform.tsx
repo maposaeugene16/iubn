@@ -85,6 +85,24 @@ const MentorshipPlatform = () => {
     if (!user) return;
 
     try {
+      // Check for existing pending request
+      const { data: existingRequest } = await supabase
+        .from('club_memberships')
+        .select('id, status')
+        .eq('club_id', clubId)
+        .eq('user_id', user.id)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+      if (existingRequest) {
+        toast({
+          title: "Already Requested",
+          description: "You already have a pending request for this club",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const { error } = await supabase
         .from('club_memberships')
         .insert([{
@@ -103,7 +121,7 @@ const MentorshipPlatform = () => {
       console.error('Error joining club:', error);
       toast({
         title: "Error",
-        description: "Failed to join club",
+        description: "Failed to join club. You may already have a pending request.",
         variant: "destructive"
       });
     }
@@ -113,6 +131,24 @@ const MentorshipPlatform = () => {
     if (!user) return;
 
     try {
+      // Check if user is already a mentor
+      const { data: existingMentor } = await supabase
+        .from('mentors')
+        .select('id, is_verified')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (existingMentor) {
+        toast({
+          title: "Already Applied",
+          description: existingMentor.is_verified 
+            ? "You are already a verified mentor" 
+            : "Your mentor application is pending review",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const mentorData = {
         user_id: user.id,
         expertise: mentorForm.expertise.split(',').map(s => s.trim()),
@@ -148,7 +184,7 @@ const MentorshipPlatform = () => {
       console.error('Error applying as mentor:', error);
       toast({
         title: "Error",
-        description: "Failed to submit mentor application",
+        description: "You have already applied to become a mentor",
         variant: "destructive"
       });
     }
@@ -158,6 +194,24 @@ const MentorshipPlatform = () => {
     if (!user || !selectedMentor) return;
 
     try {
+      // Check for existing pending request
+      const { data: existingRequest } = await supabase
+        .from('mentorship_requests')
+        .select('id, status')
+        .eq('mentee_id', user.id)
+        .eq('mentor_id', selectedMentor.id)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+      if (existingRequest) {
+        toast({
+          title: "Already Requested",
+          description: "You already have a pending mentorship request with this mentor",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const { error } = await supabase
         .from('mentorship_requests')
         .insert([{
@@ -181,7 +235,7 @@ const MentorshipPlatform = () => {
       console.error('Error requesting mentorship:', error);
       toast({
         title: "Error",
-        description: "Failed to send mentorship request",
+        description: "Failed to send mentorship request. You may already have a pending request.",
         variant: "destructive"
       });
     }
