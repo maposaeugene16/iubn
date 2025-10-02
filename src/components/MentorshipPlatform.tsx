@@ -11,6 +11,7 @@ import { UserCheck, Users, MessageSquare, Star, Clock, DollarSign } from 'lucide
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import ClubChat from './ClubChat';
 
 interface BusinessClub {
   id: string;
@@ -19,6 +20,13 @@ interface BusinessClub {
   industry: string;
   max_members: number;
   is_active: boolean;
+}
+
+interface ClubMembership {
+  id: string;
+  club_id: string;
+  status: string;
+  business_clubs: BusinessClub;
 }
 
 interface Mentor {
@@ -37,6 +45,7 @@ const MentorshipPlatform = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const [clubs, setClubs] = useState<BusinessClub[]>([]);
+  const [myClubs, setMyClubs] = useState<ClubMembership[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [loading, setLoading] = useState(true);
   const [isMentorDialogOpen, setIsMentorDialogOpen] = useState(false);
@@ -61,13 +70,21 @@ const MentorshipPlatform = () => {
   }, []);
 
   const fetchData = async () => {
+    if (!user) return;
+
     try {
-      const [clubsRes, mentorsRes] = await Promise.all([
+      const [clubsRes, myClubsRes, mentorsRes] = await Promise.all([
         supabase.from('business_clubs').select('*').eq('is_active', true),
+        supabase
+          .from('club_memberships')
+          .select('id, club_id, status, business_clubs(*)')
+          .eq('user_id', user.id)
+          .eq('status', 'approved'),
         supabase.from('mentors').select('*').eq('is_verified', true)
       ]);
 
       if (clubsRes.data) setClubs(clubsRes.data);
+      if (myClubsRes.data) setMyClubs(myClubsRes.data as ClubMembership[]);
       if (mentorsRes.data) setMentors(mentorsRes.data);
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -258,11 +275,34 @@ const MentorshipPlatform = () => {
         </p>
       </div>
 
-      <Tabs defaultValue="clubs" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="clubs">Business Clubs</TabsTrigger>
+      <Tabs defaultValue="my-clubs" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="my-clubs">My Clubs</TabsTrigger>
+          <TabsTrigger value="clubs">Join Clubs</TabsTrigger>
           <TabsTrigger value="mentors">Find Mentors</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="my-clubs">
+          {myClubs.length === 0 ? (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="text-center text-muted-foreground">
+                  You haven't joined any clubs yet. Browse available clubs and send join requests!
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 gap-6">
+              {myClubs.map((membership) => (
+                <ClubChat
+                  key={membership.id}
+                  clubId={membership.club_id}
+                  clubName={membership.business_clubs.name}
+                />
+              ))}
+            </div>
+          )}
+        </TabsContent>
 
         <TabsContent value="clubs">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
