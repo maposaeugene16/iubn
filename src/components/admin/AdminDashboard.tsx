@@ -166,13 +166,24 @@ const AdminDashboard = () => {
         if (mentorshipRequestsDetails.data) {
           // Get user details for mentees
           const menteeIds = [...new Set(mentorshipRequestsDetails.data.map(req => req.mentee_id))];
-          const userDetails = await supabase
+          const mentorIds = [...new Set(mentorshipRequestsDetails.data.map(req => req.mentor_id))];
+          
+          const [menteeDetails, mentorDetails] = await Promise.all([
+            supabase.from('profiles').select('user_id, first_name, last_name').in('user_id', menteeIds),
+            supabase.from('mentors').select('id, user_id').in('id', mentorIds)
+          ]);
+
+          // Get mentor user profiles
+          const mentorUserIds = mentorDetails.data?.map(m => m.user_id) || [];
+          const mentorUserDetails = await supabase
             .from('profiles')
             .select('user_id, first_name, last_name')
-            .in('user_id', menteeIds);
+            .in('user_id', mentorUserIds);
 
           setMentorshipRequests(mentorshipRequestsDetails.data.map(req => {
-            const user = userDetails.data?.find(u => u.user_id === req.mentee_id);
+            const mentee = menteeDetails.data?.find(u => u.user_id === req.mentee_id);
+            const mentor = mentorDetails.data?.find(m => m.id === req.mentor_id);
+            const mentorUser = mentorUserDetails.data?.find(u => u.user_id === mentor?.user_id);
             
             return {
               id: req.id,
@@ -181,8 +192,8 @@ const AdminDashboard = () => {
               status: req.status,
               message: req.message,
               created_at: req.created_at,
-              mentee_name: `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User',
-              mentor_name: 'Mentor'
+              mentee_name: `${mentee?.first_name || ''} ${mentee?.last_name || ''}`.trim() || 'Unknown User',
+              mentor_name: `${mentorUser?.first_name || ''} ${mentorUser?.last_name || ''}`.trim() || 'Unknown Mentor'
             };
           }));
         }
