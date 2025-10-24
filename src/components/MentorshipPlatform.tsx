@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,11 +7,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { UserCheck, Users, MessageSquare, Star, Clock, DollarSign } from 'lucide-react';
+import { UserCheck, AlertCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { useMentorStatus } from '@/hooks/useMentorshipStatus';
 import ClubChat from './ClubChat';
+import ClubMembershipCard from './ClubMembershipCard';
+import MentorCard from './MentorCard';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface BusinessClub {
   id: string;
@@ -44,6 +48,7 @@ interface Mentor {
 const MentorshipPlatform = () => {
   const { toast } = useToast();
   const { user } = useAuth();
+  const { mentorStatus } = useMentorStatus();
   const [clubs, setClubs] = useState<BusinessClub[]>([]);
   const [myClubs, setMyClubs] = useState<ClubMembership[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
@@ -147,25 +152,18 @@ const MentorshipPlatform = () => {
   const handleBecomeMentor = async () => {
     if (!user) return;
 
+    if (mentorStatus.isApplied) {
+      toast({
+        title: "Already Applied",
+        description: mentorStatus.isVerified 
+          ? "You are already a verified mentor" 
+          : "Your mentor application is pending review",
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
-      // Check if user is already a mentor
-      const { data: existingMentor } = await supabase
-        .from('mentors')
-        .select('id, is_verified')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (existingMentor) {
-        toast({
-          title: "Already Applied",
-          description: existingMentor.is_verified 
-            ? "You are already a verified mentor" 
-            : "Your mentor application is pending review",
-          variant: "destructive"
-        });
-        return;
-      }
-
       const mentorData = {
         user_id: user.id,
         expertise: mentorForm.expertise.split(',').map(s => s.trim()),
@@ -211,24 +209,6 @@ const MentorshipPlatform = () => {
     if (!user || !selectedMentor) return;
 
     try {
-      // Check for existing pending request
-      const { data: existingRequest } = await supabase
-        .from('mentorship_requests')
-        .select('id, status')
-        .eq('mentee_id', user.id)
-        .eq('mentor_id', selectedMentor.id)
-        .eq('status', 'pending')
-        .maybeSingle();
-
-      if (existingRequest) {
-        toast({
-          title: "Already Requested",
-          description: "You already have a pending mentorship request with this mentor",
-          variant: "destructive"
-        });
-        return;
-      }
-
       const { error } = await supabase
         .from('mentorship_requests')
         .insert([{
@@ -307,35 +287,38 @@ const MentorshipPlatform = () => {
         <TabsContent value="clubs">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {clubs.map((club) => (
-              <Card key={club.id} className="hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5" />
-                    {club.name}
-                  </CardTitle>
-                  <CardDescription>{club.industry}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-4">{club.description}</p>
-                  <div className="flex justify-between items-center">
-                    <Badge variant="outline">Max {club.max_members} members</Badge>
-                    <Button onClick={() => handleJoinClub(club.id)}>
-                      Join Club
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+              <ClubMembershipCard
+                key={club.id}
+                club={club}
+                onJoinClick={handleJoinClub}
+              />
             ))}
           </div>
         </TabsContent>
 
         <TabsContent value="mentors">
-          <div className="mb-6">
+          <div className="mb-6 space-y-4">
+            {mentorStatus.isApplied && !mentorStatus.isVerified && (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Your mentor application is pending admin review. You'll be notified once it's approved.
+                </AlertDescription>
+              </Alert>
+            )}
+            {mentorStatus.isVerified && (
+              <Alert className="border-green-500 bg-green-50">
+                <AlertCircle className="h-4 w-4 text-green-600" />
+                <AlertDescription className="text-green-900">
+                  You are a verified mentor! Users can now request mentorship from you.
+                </AlertDescription>
+              </Alert>
+            )}
             <Dialog open={isMentorDialogOpen} onOpenChange={setIsMentorDialogOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button disabled={mentorStatus.isApplied}>
                   <UserCheck className="h-4 w-4 mr-2" />
-                  Become a Mentor
+                  {mentorStatus.isApplied ? 'Already Applied' : 'Become a Mentor'}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl">
@@ -414,50 +397,14 @@ const MentorshipPlatform = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {mentors.map((mentor) => (
-              <Card key={mentor.id} className="hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <UserCheck className="h-5 w-5" />
-                    Expert Mentor
-                    <Badge className="ml-auto">Verified</Badge>
-                  </CardTitle>
-                  <CardDescription>{mentor.industry}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Star className="h-4 w-4 text-yellow-500" />
-                      <span className="text-sm">{mentor.experience_years} years experience</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-green-500" />
-                      <span className="text-sm">${mentor.hourly_rate}/hour</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-blue-500" />
-                      <span className="text-sm">{mentor.availability}</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-3">{mentor.bio}</p>
-                    <div className="flex flex-wrap gap-1">
-                      {mentor.expertise.slice(0, 3).map((skill, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          {skill}
-                        </Badge>
-                      ))}
-                    </div>
-                    <Button 
-                      className="w-full"
-                      onClick={() => {
-                        setSelectedMentor(mentor);
-                        setIsRequestDialogOpen(true);
-                      }}
-                    >
-                      <MessageSquare className="h-4 w-4 mr-2" />
-                      Request Mentorship
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+              <MentorCard
+                key={mentor.id}
+                mentor={mentor}
+                onRequestClick={(mentor) => {
+                  setSelectedMentor(mentor);
+                  setIsRequestDialogOpen(true);
+                }}
+              />
             ))}
           </div>
         </TabsContent>
