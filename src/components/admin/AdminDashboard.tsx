@@ -111,10 +111,12 @@ const AdminDashboard = () => {
         const [clubRequestsDetails, mentorshipRequestsDetails, mentorApplicationsDetails, recordedWebinarsDetails] = await Promise.all([
           supabase.from('club_memberships')
             .select('*')
-            .eq('status', 'pending'),
+            .eq('status', 'pending')
+            .order('created_at', { ascending: false }),
           supabase.from('mentorship_requests')
             .select('*')
-            .eq('status', 'pending'),
+            .eq('status', 'pending')
+            .order('created_at', { ascending: false }),
           supabase.from('mentors')
             .select('*')
             .eq('is_verified', false)
@@ -124,6 +126,17 @@ const AdminDashboard = () => {
             .order('recorded_at', { ascending: false })
             .limit(10)
         ]);
+
+        // Log errors if any
+        if (clubRequestsDetails.error) {
+          console.error('Error fetching club requests:', clubRequestsDetails.error);
+        }
+        if (mentorshipRequestsDetails.error) {
+          console.error('Error fetching mentorship requests:', mentorshipRequestsDetails.error);
+        }
+        if (mentorApplicationsDetails.error) {
+          console.error('Error fetching mentor applications:', mentorApplicationsDetails.error);
+        }
 
         setStats({
           totalCourses: coursesData.count || 0,
