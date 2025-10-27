@@ -250,6 +250,51 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchData();
+
+    // Subscribe to real-time updates for all membership/request tables
+    const channel = supabase
+      .channel('admin-dashboard-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'club_memberships'
+        },
+        () => {
+          console.log('Club membership changed, refreshing...');
+          fetchData();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'mentorship_requests'
+        },
+        () => {
+          console.log('Mentorship request changed, refreshing...');
+          fetchData();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'mentors'
+        },
+        () => {
+          console.log('Mentor application changed, refreshing...');
+          fetchData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const handleClubRequestAction = async (requestId: string, action: 'approved' | 'rejected') => {
