@@ -82,30 +82,29 @@ const AdminDashboard = () => {
   const [mentorApplications, setMentorApplications] = useState<MentorApplication[]>([]);
   const [recordedWebinars, setRecordedWebinars] = useState<RecordedWebinar[]>([]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [
-          coursesData, 
-          lessonsData, 
-          usersData, 
-          enrollmentsData,
-          clubRequestsData,
-          mentorshipRequestsData,
-          mentorApplicationsData,
-          visitorsData,
-          recordedWebinarsData
-        ] = await Promise.all([
-          supabase.from('courses').select('id', { count: 'exact' }),
-          supabase.from('lessons').select('id', { count: 'exact' }),
-          supabase.from('profiles').select('id', { count: 'exact' }),
-          supabase.from('course_enrollments').select('id', { count: 'exact' }),
-          supabase.from('club_memberships').select('id', { count: 'exact' }).eq('status', 'pending'),
-          supabase.from('mentorship_requests').select('id', { count: 'exact' }).eq('status', 'pending'),
-          supabase.from('mentors').select('id', { count: 'exact' }).eq('is_verified', false),
-          supabase.from('page_visitors').select('id', { count: 'exact' }),
-          supabase.from('recorded_webinars').select('id', { count: 'exact' })
-        ]);
+  const fetchData = async () => {
+    try {
+      const [
+        coursesData, 
+        lessonsData, 
+        usersData, 
+        enrollmentsData,
+        clubRequestsData,
+        mentorshipRequestsData,
+        mentorApplicationsData,
+        visitorsData,
+        recordedWebinarsData
+      ] = await Promise.all([
+        supabase.from('courses').select('id', { count: 'exact' }),
+        supabase.from('lessons').select('id', { count: 'exact' }),
+        supabase.from('profiles').select('id', { count: 'exact' }),
+        supabase.from('course_enrollments').select('id', { count: 'exact' }),
+        supabase.from('club_memberships').select('id', { count: 'exact' }).eq('status', 'pending'),
+        supabase.from('mentorship_requests').select('id', { count: 'exact' }).eq('status', 'pending'),
+        supabase.from('mentors').select('id', { count: 'exact' }).eq('is_verified', false),
+        supabase.from('page_visitors').select('id', { count: 'exact' }),
+        supabase.from('recorded_webinars').select('id', { count: 'exact' })
+      ]);
 
         // Fetch detailed requests - simplified queries to avoid relation issues
         const [clubRequestsDetails, mentorshipRequestsDetails, mentorApplicationsDetails, recordedWebinarsDetails] = await Promise.all([
@@ -242,31 +241,40 @@ const AdminDashboard = () => {
           setRecordedWebinars(recordedWebinarsDetails.data);
         }
 
-      } catch (error) {
-        console.error('Error fetching dashboard data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchData();
   }, []);
 
   const handleClubRequestAction = async (requestId: string, action: 'approved' | 'rejected') => {
     try {
-      const updateData: any = { status: action };
+      const updateData: any = { 
+        status: action
+      };
       
-      // If approved, automatically set joined_at timestamp to make user a member
+      // If approved, set joined_at timestamp
       if (action === 'approved') {
         updateData.joined_at = new Date().toISOString();
       }
 
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('club_memberships')
         .update(updateData)
-        .eq('id', requestId);
+        .eq('id', requestId)
+        .select();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
+
+      console.log('Club membership updated:', data);
 
       toast({
         title: "Success",
@@ -275,9 +283,8 @@ const AdminDashboard = () => {
           : "Club request rejected"
       });
 
-      // Refresh data
-      setClubRequests(prev => prev.filter(req => req.id !== requestId));
-      setStats(prev => ({ ...prev, pendingClubRequests: prev.pendingClubRequests - 1 }));
+      // Refresh data to ensure UI is up to date
+      await fetchData();
     } catch (error) {
       console.error('Error updating club request:', error);
       toast({
@@ -290,21 +297,26 @@ const AdminDashboard = () => {
 
   const handleMentorshipRequestAction = async (requestId: string, action: 'approved' | 'rejected') => {
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('mentorship_requests')
         .update({ status: action })
-        .eq('id', requestId);
+        .eq('id', requestId)
+        .select();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Supabase error:', error);
+        throw error;
+      }
+
+      console.log('Mentorship request updated:', data);
 
       toast({
         title: "Success",
         description: `Mentorship request ${action} successfully`
       });
 
-      // Refresh data
-      setMentorshipRequests(prev => prev.filter(req => req.id !== requestId));
-      setStats(prev => ({ ...prev, pendingMentorshipRequests: prev.pendingMentorshipRequests - 1 }));
+      // Refresh data to ensure UI is up to date
+      await fetchData();
     } catch (error) {
       console.error('Error updating mentorship request:', error);
       toast({
@@ -319,12 +331,18 @@ const AdminDashboard = () => {
     try {
       if (action === 'approved') {
         // Approve mentor application by setting is_verified to true
-        const { error } = await supabase
+        const { data, error } = await supabase
           .from('mentors')
           .update({ is_verified: true })
-          .eq('id', applicationId);
+          .eq('id', applicationId)
+          .select();
 
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase error:', error);
+          throw error;
+        }
+
+        console.log('Mentor application approved:', data);
       } else {
         // Reject mentor application by deleting the record
         const { error } = await supabase
@@ -332,7 +350,10 @@ const AdminDashboard = () => {
           .delete()
           .eq('id', applicationId);
 
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase error:', error);
+          throw error;
+        }
       }
 
       toast({
@@ -342,9 +363,8 @@ const AdminDashboard = () => {
           : "Mentor application rejected"
       });
 
-      // Refresh data
-      setMentorApplications(prev => prev.filter(app => app.id !== applicationId));
-      setStats(prev => ({ ...prev, pendingMentorApplications: prev.pendingMentorApplications - 1 }));
+      // Refresh data to ensure UI is up to date
+      await fetchData();
     } catch (error) {
       console.error('Error updating mentor application:', error);
       toast({
