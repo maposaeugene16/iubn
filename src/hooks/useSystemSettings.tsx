@@ -1,4 +1,4 @@
-import React, { useState, useEffect, createContext, useContext, ReactNode } from 'react';
+import * as React from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface SystemSetting {
@@ -17,7 +17,7 @@ interface SystemSettingsContextType {
   refreshSettings: () => Promise<void>;
 }
 
-const SystemSettingsContext = createContext<SystemSettingsContextType>({
+const SystemSettingsContext = React.createContext<SystemSettingsContextType>({
   settings: [],
   getSetting: () => null,
   updateSetting: async () => {},
@@ -25,9 +25,9 @@ const SystemSettingsContext = createContext<SystemSettingsContextType>({
   refreshSettings: async () => {},
 });
 
-export const SystemSettingsProvider = ({ children }: { children: ReactNode }) => {
-  const [settings, setSettings] = useState<SystemSetting[]>([]);
-  const [loading, setLoading] = useState(true);
+export const SystemSettingsProvider = ({ children }: { children: React.ReactNode }) => {
+  const [settings, setSettings] = React.useState<SystemSetting[]>([]);
+  const [loading, setLoading] = React.useState(true);
 
   const fetchSettings = async () => {
     try {
@@ -99,7 +99,7 @@ export const SystemSettingsProvider = ({ children }: { children: ReactNode }) =>
     }
   };
 
-  useEffect(() => {
+  React.useEffect(() => {
     fetchSettings();
   }, []);
 
@@ -119,6 +119,6 @@ export const SystemSettingsProvider = ({ children }: { children: ReactNode }) =>
 };
 
 export const useSystemSettings = () => {
-  const context = useContext(SystemSettingsContext);
+  const context = React.useContext(SystemSettingsContext);
   return context;
 };
