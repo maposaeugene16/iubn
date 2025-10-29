@@ -6,6 +6,7 @@ import { BookOpen, Users, Video, TrendingUp, UserCheck, MessageSquare, Eye, Play
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { SystemSettingsManagement } from './SystemSettingsManagement';
+import { ContactMessagesManagement } from './ContactMessagesManagement';
 
 interface DashboardStats {
   totalCourses: number;
@@ -751,6 +752,9 @@ const AdminDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Contact Messages Management */}
+      <ContactMessagesManagement />
     </div>
   );
 };

@@ -6,27 +6,87 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+
+const contactFormSchema = z.object({
+  firstName: z.string().min(2, "First name must be at least 2 characters"),
+  lastName: z.string().min(2, "Last name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  businessTier: z.string().min(1, "Please select a business tier"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+});
+
+type ContactFormData = z.infer<typeof contactFormSchema>;
 
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState<ContactFormData>({
+    firstName: "",
+    lastName: "",
+    email: "",
+    businessTier: "",
+    message: "",
+  });
   const { toast } = useToast();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      // Validate form data
+      const validatedData = contactFormSchema.parse(formData);
+
+      // Submit to database
+      const { error } = await supabase
+        .from('contact_messages')
+        .insert({
+          first_name: validatedData.firstName,
+          last_name: validatedData.lastName,
+          email: validatedData.email,
+          business_tier: validatedData.businessTier,
+          message: validatedData.message,
+        });
+
+      if (error) throw error;
+
       toast({
-        title: "Message Sent!",
+        title: "Message Sent Successfully!",
         description: "Thank you for reaching out. We'll get back to you within 24 hours.",
       });
-      
+
       // Reset form
-      const form = e.target as HTMLFormElement;
-      form.reset();
-    }, 2000);
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        businessTier: "",
+        message: "",
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast({
+          title: "Validation Error",
+          description: error.errors[0].message,
+          variant: "destructive",
+        });
+      } else {
+        console.error("Error submitting contact form:", error);
+        toast({
+          title: "Error",
+          description: "Failed to send message. Please try again later.",
+          variant: "destructive",
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   return (
     <section id="contact" className="py-12 lg:py-20 bg-muted/30">
@@ -117,22 +177,50 @@ const Contact = () => {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">First Name</label>
-                    <Input placeholder="Eugene" className="border-border/50 focus:border-primary" required />
+                    <Input 
+                      name="firstName"
+                      value={formData.firstName}
+                      onChange={handleChange}
+                      placeholder="Eugene" 
+                      className="border-border/50 focus:border-primary" 
+                      required 
+                    />
                   </div>
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">Last Name</label>
-                    <Input placeholder="Maposa" className="border-border/50 focus:border-primary" required />
+                    <Input 
+                      name="lastName"
+                      value={formData.lastName}
+                      onChange={handleChange}
+                      placeholder="Maposa" 
+                      className="border-border/50 focus:border-primary" 
+                      required 
+                    />
                   </div>
                 </div>
 
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Email</label>
-                  <Input type="email" placeholder="maps@example.com" className="border-border/50 focus:border-primary" required />
+                  <Input 
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="maps@example.com" 
+                    className="border-border/50 focus:border-primary" 
+                    required 
+                  />
                 </div>
 
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Business Valuation</label>
-                  <select className="w-full p-3 border border-border/50 rounded-md focus:border-primary focus:outline-none bg-background" required>
+                  <select 
+                    name="businessTier"
+                    value={formData.businessTier}
+                    onChange={handleChange}
+                    className="w-full p-3 border border-border/50 rounded-md focus:border-primary focus:outline-none bg-background" 
+                    required
+                  >
                     <option value="">Select your business tier</option>
                     <option value="basic">≤ $500 (Basic Tier)</option>
                     <option value="premium">&gt; $500 (Premium Tier)</option>
@@ -143,6 +231,9 @@ const Contact = () => {
                 <div>
                   <label className="text-sm font-medium text-foreground mb-2 block">Message</label>
                   <Textarea 
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
                     placeholder="Tell us about your business and how we can help..."
                     className="border-border/50 focus:border-primary min-h-32"
                     required
