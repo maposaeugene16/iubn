@@ -58,16 +58,40 @@ export const SystemSettingsProvider = ({ children }: { children: ReactNode }) =>
 
   const updateSetting = async (key: string, value: any, type: string, section: string) => {
     try {
-      const { error } = await supabase
+      // First check if setting exists
+      const { data: existing } = await supabase
         .from('system_settings')
-        .upsert({
-          setting_key: key,
-          setting_value: value,
-          setting_type: type,
-          section: section,
-        });
+        .select('id')
+        .eq('setting_key', key)
+        .single();
 
-      if (error) throw error;
+      if (existing) {
+        // Update existing setting
+        const { error } = await supabase
+          .from('system_settings')
+          .update({
+            setting_value: value,
+            setting_type: type,
+            section: section,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('setting_key', key);
+
+        if (error) throw error;
+      } else {
+        // Insert new setting
+        const { error } = await supabase
+          .from('system_settings')
+          .insert({
+            setting_key: key,
+            setting_value: value,
+            setting_type: type,
+            section: section,
+          });
+
+        if (error) throw error;
+      }
+
       await fetchSettings(); // Refresh settings after update
     } catch (error) {
       console.error('Error updating system setting:', error);
