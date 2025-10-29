@@ -44,7 +44,7 @@ const Contact = () => {
       const validatedData = contactFormSchema.parse(formData);
 
       // Submit to database
-      const { error } = await supabase
+      const { error: dbError } = await supabase
         .from('contact_messages')
         .insert({
           first_name: validatedData.firstName,
@@ -54,7 +54,23 @@ const Contact = () => {
           message: validatedData.message,
         });
 
-      if (error) throw error;
+      if (dbError) throw dbError;
+
+      // Send email notification
+      const { error: emailError } = await supabase.functions.invoke('send-contact-notification', {
+        body: {
+          firstName: validatedData.firstName,
+          lastName: validatedData.lastName,
+          email: validatedData.email,
+          businessTier: validatedData.businessTier,
+          message: validatedData.message,
+        },
+      });
+
+      if (emailError) {
+        console.error('Email notification error:', emailError);
+        // Don't fail the whole operation if email fails
+      }
 
       toast({
         title: "Message Sent Successfully!",
