@@ -1,1 +1,4 @@
 project_id = "ayxvpphdsiobsqvsvwmn"
+
+[functions.send-contact-notification]
+verify_jwt = false
