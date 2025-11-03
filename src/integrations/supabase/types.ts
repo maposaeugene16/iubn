@@ -85,6 +85,36 @@ export type Database = {
           },
         ]
       }
+      club_message_comments: {
+        Row: {
+          club_id: string
+          comment: string
+          created_at: string
+          id: string
+          message_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          club_id: string
+          comment: string
+          created_at?: string
+          id?: string
+          message_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          comment?: string
+          created_at?: string
+          id?: string
+          message_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       club_messages: {
         Row: {
           club_id: string
