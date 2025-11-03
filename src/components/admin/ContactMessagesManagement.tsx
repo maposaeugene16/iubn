@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Mail, MessageSquare, Trash2, Eye, Archive } from 'lucide-react';
+import { Mail, MessageSquare, Trash2, Eye, Archive, Send } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -20,6 +20,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
 interface ContactMessage {
   id: string;
@@ -37,6 +39,9 @@ export const ContactMessagesManagement = () => {
   const [loading, setLoading] = useState(true);
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isReplyDialogOpen, setIsReplyDialogOpen] = useState(false);
+  const [replyMessage, setReplyMessage] = useState('');
+  const [isSendingReply, setIsSendingReply] = useState(false);
 
   const fetchMessages = async () => {
     try {
@@ -119,6 +124,46 @@ export const ContactMessagesManagement = () => {
     setIsDialogOpen(true);
     if (message.status === 'new') {
       updateMessageStatus(message.id, 'read');
+    }
+  };
+
+  const openReplyDialog = (message: ContactMessage) => {
+    setSelectedMessage(message);
+    setReplyMessage('');
+    setIsReplyDialogOpen(true);
+  };
+
+  const sendReply = async () => {
+    if (!selectedMessage || !replyMessage.trim()) {
+      toast.error('Please enter a reply message');
+      return;
+    }
+
+    try {
+      setIsSendingReply(true);
+
+      const response = await supabase.functions.invoke('send-reply-email', {
+        body: {
+          customerEmail: selectedMessage.email,
+          customerName: `${selectedMessage.first_name} ${selectedMessage.last_name}`,
+          replyMessage: replyMessage.trim(),
+          originalMessage: selectedMessage.message,
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      await updateMessageStatus(selectedMessage.id, 'replied');
+      
+      toast.success('Reply sent successfully!');
+      setIsReplyDialogOpen(false);
+      setReplyMessage('');
+      setSelectedMessage(null);
+    } catch (error) {
+      console.error('Error sending reply:', error);
+      toast.error('Failed to send reply');
+    } finally {
+      setIsSendingReply(false);
     }
   };
 
@@ -212,9 +257,10 @@ export const ContactMessagesManagement = () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => updateMessageStatus(message.id, 'replied')}
+                              onClick={() => openReplyDialog(message)}
+                              title="Reply to message"
                             >
-                              <Mail className="h-4 w-4" />
+                              <Send className="h-4 w-4" />
                             </Button>
                           )}
                           {message.status !== 'archived' && (
@@ -283,6 +329,16 @@ export const ContactMessagesManagement = () => {
               <div className="flex gap-2">
                 <Button
                   onClick={() => {
+                    setIsDialogOpen(false);
+                    openReplyDialog(selectedMessage);
+                  }}
+                >
+                  <Send className="h-4 w-4 mr-2" />
+                  Reply
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
                     updateMessageStatus(selectedMessage.id, 'replied');
                     setIsDialogOpen(false);
                   }}
@@ -297,6 +353,56 @@ export const ContactMessagesManagement = () => {
                   }}
                 >
                   Archive
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isReplyDialogOpen} onOpenChange={setIsReplyDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Reply to Message</DialogTitle>
+            <DialogDescription>
+              Compose a reply to {selectedMessage?.first_name} {selectedMessage?.last_name} ({selectedMessage?.email})
+            </DialogDescription>
+          </DialogHeader>
+          {selectedMessage && (
+            <div className="space-y-4">
+              <div className="p-4 bg-muted rounded-md">
+                <h4 className="font-semibold mb-2 text-sm">Original Message:</h4>
+                <p className="text-sm whitespace-pre-wrap text-muted-foreground">{selectedMessage.message}</p>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="reply">Your Reply</Label>
+                <Textarea
+                  id="reply"
+                  placeholder="Type your reply here..."
+                  value={replyMessage}
+                  onChange={(e) => setReplyMessage(e.target.value)}
+                  className="min-h-[200px]"
+                />
+              </div>
+
+              <div className="flex gap-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsReplyDialogOpen(false);
+                    setReplyMessage('');
+                  }}
+                  disabled={isSendingReply}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={sendReply}
+                  disabled={isSendingReply || !replyMessage.trim()}
+                >
+                  <Send className="h-4 w-4 mr-2" />
+                  {isSendingReply ? 'Sending...' : 'Send Reply'}
                 </Button>
               </div>
             </div>
