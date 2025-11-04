@@ -3,11 +3,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Users, MessageCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Send, Users, MessageCircle, ChevronDown, ChevronUp, UserCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Badge } from '@/components/ui/badge';
+import { isMentorAvailable } from '@/lib/availabilityUtils';
 
 interface Comment {
   id: string;
@@ -34,6 +36,19 @@ interface Message {
   commentCount?: number;
 }
 
+interface Mentor {
+  id: string;
+  user_id: string;
+  expertise: string[];
+  industry: string;
+  bio: string;
+  availability: string;
+  profiles?: {
+    first_name: string;
+    last_name: string;
+  };
+}
+
 interface ClubChatProps {
   clubId: string;
   clubName: string;
@@ -49,9 +64,14 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
   const [expandedMessages, setExpandedMessages] = useState<Set<string>>(new Set());
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [availableMentors, setAvailableMentors] = useState<Mentor[]>([]);
 
   useEffect(() => {
     fetchMessages();
+    fetchAvailableMentors();
+    
+    // Refresh mentor availability every minute
+    const mentorRefreshInterval = setInterval(fetchAvailableMentors, 60000);
     
     // Subscribe to real-time messages and comments
     const channel = supabase
@@ -86,6 +106,7 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
 
     return () => {
       supabase.removeChannel(channel);
+      clearInterval(mentorRefreshInterval);
     };
   }, [clubId]);
 
@@ -95,6 +116,57 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const fetchAvailableMentors = async () => {
+    try {
+      // Fetch mentors who are members of this club
+      const { data: mentorMemberships, error: memberError } = await supabase
+        .from('club_memberships')
+        .select('user_id')
+        .eq('club_id', clubId)
+        .eq('status', 'approved');
+
+      if (memberError) throw memberError;
+
+      if (mentorMemberships && mentorMemberships.length > 0) {
+        const userIds = mentorMemberships.map(m => m.user_id);
+        
+        // Fetch mentor details for those users
+        const { data: mentorsData, error: mentorError } = await supabase
+          .from('mentors')
+          .select('id, user_id, expertise, industry, bio, availability')
+          .in('user_id', userIds)
+          .eq('is_verified', true);
+
+        if (mentorError) throw mentorError;
+
+        if (mentorsData && mentorsData.length > 0) {
+          // Fetch profiles for mentors
+          const mentorUserIds = mentorsData.map(m => m.user_id);
+          const { data: profilesData } = await supabase
+            .from('profiles')
+            .select('user_id, first_name, last_name')
+            .in('user_id', mentorUserIds);
+
+          // Combine and filter by availability
+          const mentorsWithProfiles = mentorsData
+            .map(mentor => ({
+              ...mentor,
+              profiles: profilesData?.find(p => p.user_id === mentor.user_id)
+            }))
+            .filter(mentor => isMentorAvailable(mentor.availability));
+
+          setAvailableMentors(mentorsWithProfiles);
+        } else {
+          setAvailableMentors([]);
+        }
+      } else {
+        setAvailableMentors([]);
+      }
+    } catch (error) {
+      console.error('Error fetching available mentors:', error);
+    }
+  };
 
   const fetchMessages = async () => {
     try {
@@ -268,11 +340,54 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
           <Users className="h-5 w-5" />
           {clubName}
         </CardTitle>
-        <CardDescription>Chat with approved club members</CardDescription>
+        <CardDescription className="flex items-center justify-between">
+          <span>Chat with approved club members</span>
+          {availableMentors.length > 0 && (
+            <Badge variant="secondary" className="gap-1">
+              <UserCheck className="h-3 w-3" />
+              {availableMentors.length} {availableMentors.length === 1 ? 'mentor' : 'mentors'} available
+            </Badge>
+          )}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col p-0">
         <ScrollArea className="flex-1 px-4" ref={scrollRef}>
           <div className="space-y-4 py-4">
+            {/* Available Mentors Section */}
+            {availableMentors.length > 0 && (
+              <div className="mb-4 p-3 bg-muted/50 rounded-lg border">
+                <div className="flex items-center gap-2 mb-2">
+                  <UserCheck className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-semibold">Available Mentors</span>
+                </div>
+                <div className="space-y-2">
+                  {availableMentors.map((mentor) => (
+                    <div key={mentor.id} className="flex items-start gap-2 p-2 bg-background rounded border">
+                      <div className="flex-1">
+                        <div className="text-sm font-medium">
+                          {mentor.profiles?.first_name} {mentor.profiles?.last_name}
+                        </div>
+                        <div className="text-xs text-muted-foreground">{mentor.industry}</div>
+                        {mentor.expertise && mentor.expertise.length > 0 && (
+                          <div className="flex gap-1 mt-1 flex-wrap">
+                            {mentor.expertise.slice(0, 3).map((exp, idx) => (
+                              <Badge key={idx} variant="outline" className="text-xs h-5">
+                                {exp}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <Badge variant="default" className="text-xs h-5">
+                        Available
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {/* Messages Section */}
             {messages.length === 0 ? (
               <div className="text-center text-muted-foreground py-8">
                 No messages yet. Start the conversation!
