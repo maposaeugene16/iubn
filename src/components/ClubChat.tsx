@@ -3,13 +3,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Users, MessageCircle, ChevronDown, ChevronUp, UserCheck } from 'lucide-react';
+import { Send, Users, MessageCircle, ChevronDown, ChevronUp, UserCheck, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { isMentorAvailable } from '@/lib/availabilityUtils';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 
 interface Comment {
   id: string;
@@ -65,6 +67,9 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [availableMentors, setAvailableMentors] = useState<Mentor[]>([]);
+  const [contactDialogOpen, setContactDialogOpen] = useState(false);
+  const [selectedMentor, setSelectedMentor] = useState<Mentor | null>(null);
+  const [contactMessage, setContactMessage] = useState('');
 
   useEffect(() => {
     fetchMessages();
@@ -299,6 +304,44 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
     });
   };
 
+  const handleContactMentor = (mentor: Mentor) => {
+    setSelectedMentor(mentor);
+    setContactDialogOpen(true);
+  };
+
+  const handleSendContactRequest = async () => {
+    if (!user || !selectedMentor || !contactMessage.trim()) return;
+
+    try {
+      const { error } = await supabase
+        .from('mentorship_requests')
+        .insert([{
+          mentee_id: user.id,
+          mentor_id: selectedMentor.id,
+          message: contactMessage.trim(),
+          status: 'pending'
+        }]);
+
+      if (error) throw error;
+
+      toast({
+        title: "Success",
+        description: "Your message has been sent to the mentor"
+      });
+
+      setContactDialogOpen(false);
+      setContactMessage('');
+      setSelectedMentor(null);
+    } catch (error) {
+      console.error('Error sending contact request:', error);
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
     return date.toLocaleTimeString('en-US', { 
@@ -378,9 +421,20 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
                           </div>
                         )}
                       </div>
-                      <Badge variant="default" className="text-xs h-5">
-                        Available
-                      </Badge>
+                      <div className="flex gap-1">
+                        <Badge variant="default" className="text-xs h-5">
+                          Available
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-5 px-2 text-xs"
+                          onClick={() => handleContactMentor(mentor)}
+                        >
+                          <Mail className="h-3 w-3 mr-1" />
+                          Contact
+                        </Button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -530,6 +584,49 @@ const ClubChat = ({ clubId, clubName }: ClubChatProps) => {
           </div>
         </form>
       </CardContent>
+
+      {/* Contact Mentor Dialog */}
+      <Dialog open={contactDialogOpen} onOpenChange={setContactDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Contact {selectedMentor?.profiles?.first_name} {selectedMentor?.profiles?.last_name}</DialogTitle>
+            <DialogDescription>
+              Send a message to this mentor. They will receive your request and can respond to you.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {selectedMentor && (
+              <div className="p-3 bg-muted rounded-lg">
+                <div className="text-sm font-medium mb-1">{selectedMentor.industry}</div>
+                {selectedMentor.expertise && selectedMentor.expertise.length > 0 && (
+                  <div className="flex gap-1 flex-wrap">
+                    {selectedMentor.expertise.map((exp, idx) => (
+                      <Badge key={idx} variant="outline" className="text-xs">
+                        {exp}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            <Textarea
+              placeholder="Write your message to the mentor..."
+              value={contactMessage}
+              onChange={(e) => setContactMessage(e.target.value)}
+              rows={4}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setContactDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSendContactRequest} disabled={!contactMessage.trim()}>
+              <Send className="h-4 w-4 mr-2" />
+              Send Message
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 };
