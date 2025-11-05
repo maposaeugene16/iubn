@@ -16,10 +16,13 @@ import SourcingPlatform from "@/components/SourcingPlatform";
 import MarketplacePlatform from "@/components/MarketplacePlatform";
 import EquityPlatform from "@/components/EquityPlatform";
 import Courses from "@/components/Courses";
+import MentorDashboard from "@/components/MentorDashboard";
+import { useMentorStatus } from "@/hooks/useMentorshipStatus";
 
 const Dashboard = () => {
   const { user, profile, signOut, loading } = useAuth();
   const { isAdmin } = useAdminAuth();
+  const { mentorStatus } = useMentorStatus();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("overview");
   const [visibleServiceTab, setVisibleServiceTab] = useState<string | null>(null);
@@ -255,7 +258,7 @@ const Dashboard = () => {
             <TabsList className={`grid w-full ${
               visibleServiceTab ? 
                 'grid-cols-2' : 
-                (isAdmin ? 'grid-cols-6' : 'grid-cols-5')
+                (isAdmin && mentorStatus.isVerified ? 'grid-cols-7' : isAdmin ? 'grid-cols-6' : mentorStatus.isVerified ? 'grid-cols-6' : 'grid-cols-5')
             }`}>
               {!visibleServiceTab && (
                 <>
@@ -264,6 +267,9 @@ const Dashboard = () => {
                   <TabsTrigger value="courses">Courses</TabsTrigger>
                   <TabsTrigger value="about">About</TabsTrigger>
                   <TabsTrigger value="contact">Contact</TabsTrigger>
+                  {mentorStatus.isVerified && (
+                    <TabsTrigger value="mentor">Mentor</TabsTrigger>
+                  )}
                   {isAdmin && (
                     <TabsTrigger 
                       value="admin" 
@@ -427,6 +433,12 @@ const Dashboard = () => {
             <TabsContent value="equity" className="mt-6">
               <EquityPlatform />
             </TabsContent>
+            
+            {mentorStatus.isVerified && (
+              <TabsContent value="mentor" className="mt-6">
+                <MentorDashboard />
+              </TabsContent>
+            )}
             
             <TabsContent value="about" className="mt-6">
               <Card>
