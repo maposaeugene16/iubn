@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { User, Crown, Building, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield, ArrowLeft } from "lucide-react";
+import { User, Crown, Sparkles, LogOut, BookOpen, GraduationCap, Clock, Star, Shield, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
 import Services from "@/components/Services";
@@ -103,62 +103,44 @@ const Dashboard = () => {
     );
   }
 
-  const getTierIcon = (tier: string) => {
-    switch (tier) {
-      case 'basic':
-        return <User className="h-5 w-5" />;
-      case 'premium':
-        return <Crown className="h-5 w-5" />;
-      case 'enterprise':
-        return <Building className="h-5 w-5" />;
-      default:
-        return <User className="h-5 w-5" />;
+  const getTierIcon = (tier: string | null | undefined) => {
+    if (tier === 'paid') {
+      return <Crown className="h-5 w-5" />;
     }
+    return <User className="h-5 w-5" />;
   };
 
-  const getTierColor = (tier: string) => {
-    switch (tier) {
-      case 'basic':
-        return 'bg-blue-100 text-blue-800';
-      case 'premium':
-        return 'bg-purple-100 text-purple-800';
-      case 'enterprise':
-        return 'bg-gold-100 text-gold-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+  const getTierColor = (tier: string | null | undefined) => {
+    if (tier === 'paid') {
+      return 'bg-purple-100 text-purple-800';
     }
+    return 'bg-blue-100 text-blue-800';
   };
 
-  const getTierFeatures = (tier: string) => {
-    switch (tier) {
-      case 'basic':
-        return [
-          'Access to basic courses',
-          'Community forum access',
-          'Monthly newsletter',
-          'Basic business tools'
-        ];
-      case 'premium':
-        return [
-          'All basic features',
-          'Advanced courses and workshops',
-          'Priority support',
-          'Networking events access',
-          'Advanced analytics',
-          'Mentorship program'
-        ];
-      case 'enterprise':
-        return [
-          'All premium features',
-          'Custom solutions',
-          'Dedicated account manager',
-          'White-label options',
-          'API access',
-          'Advanced integrations'
-        ];
-      default:
-        return ['Contact support for feature access'];
+  const getTierLabel = (tier: string | null | undefined) => {
+    if (tier === 'paid') return 'PREMIUM';
+    return 'FREE';
+  };
+
+  const getTierFeatures = (tier: string | null | undefined) => {
+    if (tier === 'paid') {
+      return [
+        'All Free features',
+        'Advanced courses and workshops',
+        'Priority one-on-one support',
+        'Mentorship program',
+        'Global Marketplace Access',
+        'International Sourcing',
+        'Equity Fundraising Support'
+      ];
     }
+    return [
+      'Foundation Business Skills',
+      'Sales and Marketing Basics',
+      'Financial Management Basics',
+      'Community Access',
+      'Basic Video Conferencing'
+    ];
   };
 
   return (
@@ -171,7 +153,7 @@ const Dashboard = () => {
             </h1>
             <Badge className={`flex items-center space-x-1 ${getTierColor(profile?.business_tier)}`}>
               {getTierIcon(profile?.business_tier)}
-              <span>{profile?.business_tier?.toUpperCase() || 'BASIC'} VALUES</span>
+              <span>{getTierLabel(profile?.business_tier)}</span>
             </Badge>
           </div>
           <Button 
@@ -207,9 +189,9 @@ const Dashboard = () => {
                 <p className="font-medium">{user.email}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Business Values</p>
+                <p className="text-sm text-muted-foreground">Plan</p>
                 <Badge className={`${getTierColor(profile?.business_tier)} mt-1`}>
-                  {profile?.business_tier?.toUpperCase() || 'BASIC'}
+                  {getTierLabel(profile?.business_tier)}
                 </Badge>
               </div>
             </CardContent>
@@ -220,10 +202,10 @@ const Dashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Sparkles className="h-5 w-5" />
-                <span>Your Value Features</span>
+                <span>Your Plan Features</span>
               </CardTitle>
               <CardDescription>
-                Features available with your {profile?.business_tier || 'basic'} values subscription
+                Features available with your {getTierLabel(profile?.business_tier)} plan
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -296,11 +278,11 @@ const Dashboard = () => {
                       <BookOpen className="h-5 w-5 text-primary" />
                       <span>Available Services</span>
                     </CardTitle>
-                    <CardDescription>Services for your business values</CardDescription>
+                    <CardDescription>Services for your plan</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-primary">
-                      {profile?.business_tier === 'basic' ? '2' : profile?.business_tier === 'premium' ? '4' : '5'}
+                      {profile?.business_tier === 'paid' ? '5' : '2'}
                     </div>
                     <p className="text-sm text-muted-foreground">services available</p>
                   </CardContent>
@@ -383,13 +365,13 @@ const Dashboard = () => {
                     </CardHeader>
                   </Card>
 
-                  {profile?.business_tier !== 'basic' && (
+                  {profile?.business_tier === 'paid' && (
                     <Card 
                       className="hover:shadow-lg transition-shadow cursor-pointer border-primary/50 hover:border-primary"
                       onClick={() => {
                         toast({
                           title: "Premium Tools",
-                          description: `Access to exclusive ${profile?.business_tier} value tools coming soon!`,
+                          description: "Access to exclusive premium tools coming soon!",
                         });
                       }}
                     >

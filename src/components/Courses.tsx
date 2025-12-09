@@ -73,11 +73,11 @@ const Courses = () => {
       return;
     }
 
-    // Check if user's business tier allows access to this course
-    if (courseTier === 'premium' && profile?.business_tier === 'basic') {
+    // Check if user's plan allows access to this course
+    if (courseTier === 'premium' && profile?.business_tier !== 'paid') {
       toast({
         title: "Upgrade Required",
-        description: "This course requires a premium business tier. Please upgrade your account.",
+        description: "This course requires a premium plan. Please upgrade your account.",
         variant: "destructive",
       });
       return;
@@ -125,7 +125,7 @@ const Courses = () => {
   const canAccessCourse = (courseTier: string) => {
     if (!user) return false;
     if (courseTier === 'basic') return true;
-    return profile?.business_tier === 'premium';
+    return profile?.business_tier === 'paid';
   };
 
   const handleContinueCourse = (course: any) => {

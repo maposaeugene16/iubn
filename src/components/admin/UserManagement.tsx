@@ -253,7 +253,7 @@ const UserManagement = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
-                <TableHead>Business Tier</TableHead>
+                <TableHead>Plan</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Verification Status</TableHead>
                 <TableHead>Company Document</TableHead>
@@ -269,7 +269,7 @@ const UserManagement = () => {
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary">
-                      {user.business_tier?.toUpperCase() || 'BASIC'}
+                      {user.business_tier === 'paid' ? 'PREMIUM' : 'FREE'}
                     </Badge>
                   </TableCell>
                   <TableCell>
