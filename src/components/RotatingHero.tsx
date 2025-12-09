@@ -62,33 +62,6 @@ const Hero = () => {
                   <ArrowRight className="ml-3 h-6 w-6 group-hover:translate-x-1 transition-transform" />
                 </Button>
 
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button 
-                      size="lg" 
-                      variant="outline" 
-                      className="border-white/30 text-white hover:bg-white hover:text-black group transform hover:scale-105 transition-all duration-300 text-lg px-8 py-4 backdrop-blur-sm bg-white/10"
-                      onClick={() => setShowUpgrade(true)}
-                    >
-                      <Play className="mr-3 h-6 w-6" />
-                      Get Premium
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>IUBN Demo</DialogTitle>
-                      <DialogDescription>
-                        Discover how our platform transforms student businesses into global enterprises.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                      <div className="text-center space-y-2">
-                        <Play className="h-16 w-16 text-primary mx-auto" />
-                        <p className="text-muted-foreground">Demo video coming soon</p>
-                      </div>
-                    </div>
-                  </DialogContent>
-                </Dialog>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-12 max-w-3xl mx-auto">
