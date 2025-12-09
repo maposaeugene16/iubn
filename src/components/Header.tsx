@@ -15,7 +15,6 @@ const Header = () => {
   const { isAdmin } = useAdminAuth();
 
   const navigation = [
-    { name: "Home", href: "#home" },
     ...(user ? [] : [
       { name: "Services", href: "#services" },
       { name: "Courses", href: "#courses" },

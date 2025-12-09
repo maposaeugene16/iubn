@@ -229,7 +229,7 @@ const Contact = () => {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">Business Valuation</label>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Business Stage</label>
                   <select 
                     name="businessTier"
                     value={formData.businessTier}
@@ -237,10 +237,11 @@ const Contact = () => {
                     className="w-full p-3 border border-border/50 rounded-md focus:border-primary focus:outline-none bg-background" 
                     required
                   >
-                    <option value="">Select your business tier</option>
-                    <option value="basic">≤ $500 (Basic Tier)</option>
-                    <option value="premium">&gt; $500 (Premium Tier)</option>
-                    <option value="enterprise">Enterprise ($10K+)</option>
+                    <option value="">Select your business stage</option>
+                    <option value="idea">Idea Stage</option>
+                    <option value="startup">Startup</option>
+                    <option value="growing">Growing Business</option>
+                    <option value="established">Established Business</option>
                   </select>
                 </div>
 
