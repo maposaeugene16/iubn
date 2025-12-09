@@ -437,7 +437,7 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="businessTier">Business Values</Label>
+                    <Label htmlFor="businessTier">Membership Plan</Label>
                      <select 
                        id="businessTier"
                        className="w-full p-3 border border-border rounded-md focus:border-primary focus:outline-none bg-background"
@@ -445,9 +445,9 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                        onChange={(e) => setSignupData({...signupData, businessTier: e.target.value})}
                        required
                      >
-                       <option value="">Select your business values</option>
-                       <option value="basic">≤ $500 (Basic Values - Free)</option>
-                       <option value="premium">&gt; $500 (Premium Values)</option>
+                       <option value="">Select your plan</option>
+                       <option value="free">Free Plan</option>
+                       <option value="paid">Premium Plan ($50/mo)</option>
                       <option value="enterprise">Enterprise ($10K+)</option>
                     </select>
                   </div>
