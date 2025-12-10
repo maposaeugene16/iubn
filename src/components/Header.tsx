@@ -47,7 +47,7 @@ const Header = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <img 
-              src="/Logo%20IUBN.png" 
+              src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
               alt="IUBN International Universities Business Network" 
               className="h-12 w-auto object-contain"
             />
@@ -135,7 +135,7 @@ const Header = () => {
                 <div className="flex flex-col space-y-6 mt-8">
                   <div className="flex items-center space-x-3 pb-6 border-b border-border">
                     <img 
-                      src="/Logo%20IUBN.png" 
+                      src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
                       alt="IUBN" 
                       className="h-10 w-auto object-contain"
                     />

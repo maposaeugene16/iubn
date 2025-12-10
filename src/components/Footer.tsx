@@ -18,7 +18,7 @@ const Footer = () => {
           <div className="space-y-4 col-span-full sm:col-span-2 lg:col-span-1">
             <div className="flex items-center space-x-3">
               <img 
-                src="/Logo%20IUBN.png" 
+                src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
                 alt="IUBN International Universities Business Network" 
                 className="h-12 w-auto object-contain"
               />
