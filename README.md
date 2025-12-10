@@ -69,3 +69,4 @@ These dynamic cards reflect my public activity on GitHub.
 - Feel free to open an issue on this repo for project-specific questions
 
 If your preferred contact channels (email, LinkedIn, portfolio) should be listed here, let me know and I will add them.
+# iubn-global-connect.
