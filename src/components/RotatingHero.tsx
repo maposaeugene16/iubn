@@ -4,6 +4,7 @@ import { ArrowRight, Play, Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import heroImage from "@/assets/hero-main.jpg";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
+import iubnLogo from "@/assets/iubn-logo-official.png";
 
 const Hero = () => {
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -94,7 +95,7 @@ const Hero = () => {
         <div className="relative z-10 text-center space-y-12">
           <div className="space-y-8">
             <img 
-              src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
+              src={iubnLogo}
               alt="IUBN Logo" 
               className="w-56 h-56 md:w-64 md:h-64 lg:w-80 lg:h-80 mx-auto object-contain drop-shadow-2xl"
             />

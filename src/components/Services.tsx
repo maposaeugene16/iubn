@@ -5,6 +5,7 @@ import { Video, Users, ShoppingCart, Briefcase, TrendingUp, ArrowRight } from "l
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
+import iubnLogo from "@/assets/iubn-logo-official.png";
 
 const Services = () => {
   const [showUpgrade, setShowUpgrade] = useState(false);
@@ -16,7 +17,7 @@ const Services = () => {
       title: "Webinars",
       description: "Connect with mentors and peers globally through our advanced webinar platform with real-time collaboration tools.",
       color: "bg-gradient-primary",
-      backgroundImage: "/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png",
+      backgroundImage: iubnLogo,
       features: ["HD Video Quality", "Screen Sharing", "Recording", "Global Connectivity"],
       route: "webinars"
     },

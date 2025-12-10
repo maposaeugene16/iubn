@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import LoginModal from "./LoginModal";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
+import iubnLogo from "@/assets/iubn-logo-official.png";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -47,7 +48,7 @@ const Header = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <img 
-              src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
+              src={iubnLogo}
               alt="IUBN International Universities Business Network" 
               className="h-12 w-auto object-contain"
             />
@@ -135,7 +136,7 @@ const Header = () => {
                 <div className="flex flex-col space-y-6 mt-8">
                   <div className="flex items-center space-x-3 pb-6 border-b border-border">
                     <img 
-                      src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
+                      src={iubnLogo}
                       alt="IUBN" 
                       className="h-10 w-auto object-contain"
                     />

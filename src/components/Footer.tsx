@@ -3,6 +3,7 @@ import { Linkedin, Twitter, Facebook } from "lucide-react";
 import { useState } from "react";
 import LoginModal from "./LoginModal";
 import PremiumUpgradeModal from "./PremiumUpgradeModal";
+import iubnLogo from "@/assets/iubn-logo-official.png";
 
 const Footer = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -18,7 +19,7 @@ const Footer = () => {
           <div className="space-y-4 col-span-full sm:col-span-2 lg:col-span-1">
             <div className="flex items-center space-x-3">
               <img 
-                src="/lovable-uploads/f70130cc-ef12-44b7-b340-ced2471f6a3c.png" 
+                src={iubnLogo}
                 alt="IUBN International Universities Business Network" 
                 className="h-12 w-auto object-contain"
               />
