@@ -27,7 +27,11 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
     lastName: "",
     email: "",
     password: "",
-    businessTier: ""
+    businessTier: "",
+    university: "",
+    universityOther: "",
+    age: "",
+    gender: ""
   });
   const [companyDocument, setCompanyDocument] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -153,7 +157,11 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
       const { error: signupError } = await signUp(signupData.email, signupData.password, {
         first_name: signupData.firstName,
         last_name: signupData.lastName,
-        business_tier: signupData.businessTier
+        business_tier: signupData.businessTier,
+        university: signupData.university,
+        university_other: signupData.university === 'other' ? signupData.universityOther : null,
+        age: signupData.age ? parseInt(signupData.age) : null,
+        gender: signupData.gender
       });
       
       if (signupError) {
@@ -450,6 +458,75 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                        <option value="paid">Premium Plan ($50/mo)</option>
                       <option value="enterprise">Enterprise ($10K+)</option>
                     </select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="university">University</Label>
+                    <select 
+                      id="university"
+                      className="w-full p-3 border border-border rounded-md focus:border-primary focus:outline-none bg-background"
+                      value={signupData.university}
+                      onChange={(e) => setSignupData({...signupData, university: e.target.value})}
+                      required
+                    >
+                      <option value="">Select your university</option>
+                      <option value="University of Zimbabwe">University of Zimbabwe</option>
+                      <option value="National University of Science and Technology">National University of Science and Technology</option>
+                      <option value="Midlands State University">Midlands State University</option>
+                      <option value="Great Zimbabwe University">Great Zimbabwe University</option>
+                      <option value="Chinhoyi University of Technology">Chinhoyi University of Technology</option>
+                      <option value="Lupane State University">Lupane State University</option>
+                      <option value="Harare Institute of Technology">Harare Institute of Technology</option>
+                      <option value="Women's University in Africa">Women's University in Africa</option>
+                      <option value="Zimbabwe Open University">Zimbabwe Open University</option>
+                      <option value="Africa University">Africa University</option>
+                      <option value="other">Other (specify below)</option>
+                    </select>
+                  </div>
+
+                  {signupData.university === 'other' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="universityOther">Specify University</Label>
+                      <Input
+                        id="universityOther"
+                        placeholder="Enter your university name"
+                        value={signupData.universityOther}
+                        onChange={(e) => setSignupData({...signupData, universityOther: e.target.value})}
+                        required
+                      />
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="age">Age</Label>
+                      <Input
+                        id="age"
+                        type="number"
+                        min="16"
+                        max="100"
+                        placeholder="e.g., 21"
+                        value={signupData.age}
+                        onChange={(e) => setSignupData({...signupData, age: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="gender">Gender</Label>
+                      <select 
+                        id="gender"
+                        className="w-full p-3 border border-border rounded-md focus:border-primary focus:outline-none bg-background"
+                        value={signupData.gender}
+                        onChange={(e) => setSignupData({...signupData, gender: e.target.value})}
+                        required
+                      >
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                      </select>
+                    </div>
                   </div>
                   
                   <div className="space-y-2">
