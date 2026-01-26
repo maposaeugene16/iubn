@@ -630,6 +630,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age: number | null
           business_tier: string | null
           company_document_name: string | null
           company_document_url: string | null
@@ -637,12 +638,16 @@ export type Database = {
           company_verification_status: string | null
           created_at: string
           first_name: string | null
+          gender: string | null
           id: string
           last_name: string | null
+          university: string | null
+          university_other: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          age?: number | null
           business_tier?: string | null
           company_document_name?: string | null
           company_document_url?: string | null
@@ -650,12 +655,16 @@ export type Database = {
           company_verification_status?: string | null
           created_at?: string
           first_name?: string | null
+          gender?: string | null
           id?: string
           last_name?: string | null
+          university?: string | null
+          university_other?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          age?: number | null
           business_tier?: string | null
           company_document_name?: string | null
           company_document_url?: string | null
@@ -663,8 +672,11 @@ export type Database = {
           company_verification_status?: string | null
           created_at?: string
           first_name?: string | null
+          gender?: string | null
           id?: string
           last_name?: string | null
+          university?: string | null
+          university_other?: string | null
           updated_at?: string
           user_id?: string
         }

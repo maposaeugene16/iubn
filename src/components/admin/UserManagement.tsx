@@ -21,6 +21,10 @@ interface UserProfile {
   company_document_name: string | null;
   company_verification_status: string | null;
   company_verification_notes: string | null;
+  university: string | null;
+  university_other: string | null;
+  age: number | null;
+  gender: string | null;
   user_roles?: Array<{
     role: string;
   }>;
@@ -253,6 +257,9 @@ const UserManagement = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>
+                <TableHead>University</TableHead>
+                <TableHead>Age</TableHead>
+                <TableHead>Gender</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Verification Status</TableHead>
@@ -266,6 +273,15 @@ const UserManagement = () => {
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">
                     {user.first_name} {user.last_name}
+                  </TableCell>
+                  <TableCell>
+                    {user.university === 'other' ? user.university_other : user.university || '-'}
+                  </TableCell>
+                  <TableCell>
+                    {user.age || '-'}
+                  </TableCell>
+                  <TableCell>
+                    {user.gender || '-'}
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary">
