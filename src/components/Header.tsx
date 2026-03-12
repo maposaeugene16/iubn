@@ -200,7 +200,7 @@ const Header = () => {
                           className="w-full bg-gradient-gold hover:opacity-90 text-foreground"
                           onClick={() => {
                             setIsOpen(false);
-                            setShowUpgrade(true);
+                            setShowLogin(true);
                           }}
                         >
                           Get Started

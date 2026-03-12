@@ -122,7 +122,7 @@ const Hero = () => {
         />
       </div>
 
-      <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
+      <LoginModal open={showLogin} onOpenChange={setShowLogin} />
     </section>
   );
 };
