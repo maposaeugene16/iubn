@@ -118,7 +118,7 @@ const Header = () => {
                 </Button>
                 <Button 
                   className="bg-gradient-gold hover:opacity-90 text-foreground font-medium shadow-gold hidden sm:inline-flex"
-                  onClick={() => setShowUpgrade(true)}
+                  onClick={() => setShowLogin(true)}
                 >
                   Get Started
                 </Button>
