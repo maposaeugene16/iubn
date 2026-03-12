@@ -37,8 +37,10 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [verificationDialogOpen, setVerificationDialogOpen] = useState(false);
+  const [tierDialogOpen, setTierDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [selectedRole, setSelectedRole] = useState<UserRole>('user');
+  const [selectedTier, setSelectedTier] = useState<string>('basic');
   const [verificationNotes, setVerificationNotes] = useState('');
   const { toast } = useToast();
 
