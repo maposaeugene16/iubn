@@ -454,9 +454,9 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                        required
                      >
                         <option value="">Select your plan</option>
-                        <option value="basic">Basic Plan (Free)</option>
-                        <option value="premium">Premium Plan ($50/mo)</option>
-                        <option value="enterprise">Enterprise ($10K+)</option>
+                        <option value="basic">Basic (Free)</option>
+                        <option value="premium">Premium ($20/mo)</option>
+                        <option value="enterprise">Enterprise ($50/mo)</option>
                     </select>
                   </div>
                   
