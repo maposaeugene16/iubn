@@ -31,7 +31,7 @@ const Hero = () => {
         ></div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/60"></div>
 
-        <div className="container mx-auto px-4 py-12 lg:py-20 relative z-10">
+        <div className="container mx-auto px-4 py-12 lg:py-20 relative z-10 flex items-center justify-center min-h-screen">
           <div className="max-w-6xl mx-auto">
             <div className="text-center space-y-8 lg:space-y-12">
               <div className="space-y-6">
