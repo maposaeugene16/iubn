@@ -318,8 +318,8 @@ const UserManagement = () => {
                     {user.gender || '-'}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">
-                      {user.business_tier === 'paid' ? 'PREMIUM' : 'FREE'}
+                    <Badge variant={user.business_tier === 'enterprise' ? 'default' : user.business_tier === 'premium' ? 'secondary' : 'outline'}>
+                      {getTierLabel(user.business_tier)}
                     </Badge>
                   </TableCell>
                   <TableCell>
