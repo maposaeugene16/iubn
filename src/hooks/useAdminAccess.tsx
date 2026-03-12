@@ -7,7 +7,7 @@ export const useAdminAccess = () => {
 
   // Admin access bypasses premium restrictions
   const hasPremiumAccess = () => {
-    return isAdmin || isSuperAdmin || isInstructor || profile?.business_tier === 'premium';
+    return isAdmin || isSuperAdmin || isInstructor || profile?.business_tier === 'premium' || profile?.business_tier === 'enterprise';
   };
 
   // Check if user has access to specific features

@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Users, Shield, UserPlus, FileText, Check, X, Download } from 'lucide-react';
+import { Users, Shield, UserPlus, FileText, Check, X, Download, Crown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,8 +37,10 @@ const UserManagement = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [verificationDialogOpen, setVerificationDialogOpen] = useState(false);
+  const [tierDialogOpen, setTierDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [selectedRole, setSelectedRole] = useState<UserRole>('user');
+  const [selectedTier, setSelectedTier] = useState<string>('basic');
   const [verificationNotes, setVerificationNotes] = useState('');
   const { toast } = useToast();
 
@@ -126,6 +128,38 @@ const UserManagement = () => {
     setSelectedUser(user);
     setSelectedRole(user.user_roles?.[0]?.role as UserRole || 'user');
     setDialogOpen(true);
+  };
+
+  const openTierDialog = (user: UserProfile) => {
+    setSelectedUser(user);
+    setSelectedTier(user.business_tier || 'basic');
+    setTierDialogOpen(true);
+  };
+
+  const handleTierChange = async () => {
+    if (!selectedUser) return;
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ business_tier: selectedTier })
+        .eq('user_id', selectedUser.user_id);
+      if (error) throw error;
+      toast({ title: "Success", description: "User plan updated successfully" });
+      setTierDialogOpen(false);
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (error) {
+      console.error('Error updating tier:', error);
+      toast({ title: "Error", description: "Failed to update user plan", variant: "destructive" });
+    }
+  };
+
+  const getTierLabel = (tier: string) => {
+    switch (tier) {
+      case 'premium': return 'PREMIUM ($20/mo)';
+      case 'enterprise': return 'ENTERPRISE ($50/mo)';
+      default: return 'BASIC (Free)';
+    }
   };
 
   const getUserRole = (user: UserProfile): string => {
@@ -284,8 +318,8 @@ const UserManagement = () => {
                     {user.gender || '-'}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">
-                      {user.business_tier === 'paid' ? 'PREMIUM' : 'FREE'}
+                    <Badge variant={user.business_tier === 'enterprise' ? 'default' : user.business_tier === 'premium' ? 'secondary' : 'outline'}>
+                      {getTierLabel(user.business_tier)}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -326,6 +360,15 @@ const UserManagement = () => {
                       >
                         <Shield className="h-4 w-4" />
                         <span>Role</span>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openTierDialog(user)}
+                        className="flex items-center space-x-1"
+                      >
+                        <Crown className="h-4 w-4" />
+                        <span>Plan</span>
                       </Button>
                       {user.company_document_url && (
                         <Button
@@ -384,6 +427,36 @@ const UserManagement = () => {
               <Button onClick={handleRoleChange} className="bg-gradient-primary text-primary-foreground">
                 Update Role
               </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={tierDialogOpen} onOpenChange={setTierDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change User Plan</DialogTitle>
+            <DialogDescription>
+              Update the plan for {selectedUser?.first_name} {selectedUser?.last_name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Select Plan</label>
+              <Select value={selectedTier} onValueChange={setSelectedTier}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="basic">Basic (Free)</SelectItem>
+                  <SelectItem value="premium">Premium ($20/mo)</SelectItem>
+                  <SelectItem value="enterprise">Enterprise ($50/mo)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setTierDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleTierChange} className="bg-gradient-primary text-primary-foreground">Update Plan</Button>
             </div>
           </div>
         </DialogContent>
