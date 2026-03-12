@@ -130,6 +130,38 @@ const UserManagement = () => {
     setDialogOpen(true);
   };
 
+  const openTierDialog = (user: UserProfile) => {
+    setSelectedUser(user);
+    setSelectedTier(user.business_tier || 'basic');
+    setTierDialogOpen(true);
+  };
+
+  const handleTierChange = async () => {
+    if (!selectedUser) return;
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ business_tier: selectedTier })
+        .eq('user_id', selectedUser.user_id);
+      if (error) throw error;
+      toast({ title: "Success", description: "User plan updated successfully" });
+      setTierDialogOpen(false);
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (error) {
+      console.error('Error updating tier:', error);
+      toast({ title: "Error", description: "Failed to update user plan", variant: "destructive" });
+    }
+  };
+
+  const getTierLabel = (tier: string) => {
+    switch (tier) {
+      case 'premium': return 'PREMIUM ($20/mo)';
+      case 'enterprise': return 'ENTERPRISE ($50/mo)';
+      default: return 'BASIC (Free)';
+    }
+  };
+
   const getUserRole = (user: UserProfile): string => {
     return user.user_roles?.[0]?.role || 'user';
   };
