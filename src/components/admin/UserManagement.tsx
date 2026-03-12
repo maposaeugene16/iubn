@@ -361,6 +361,15 @@ const UserManagement = () => {
                         <Shield className="h-4 w-4" />
                         <span>Role</span>
                       </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openTierDialog(user)}
+                        className="flex items-center space-x-1"
+                      >
+                        <Crown className="h-4 w-4" />
+                        <span>Plan</span>
+                      </Button>
                       {user.company_document_url && (
                         <Button
                           variant="outline"
