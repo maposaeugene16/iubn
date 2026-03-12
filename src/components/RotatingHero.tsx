@@ -1,18 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowRight, Play, Globe } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import heroImage from "@/assets/hero-main.jpg";
-import PremiumUpgradeModal from "./PremiumUpgradeModal";
+import LoginModal from "./LoginModal";
 import iubnLogo from "@/assets/iubn-logo-official.png";
 
 const Hero = () => {
-  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
   const [currentScreen, setCurrentScreen] = useState(0);
-
-  const handleGetStarted = () => {
-    document.querySelector('#courses')?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   useEffect(() => {
     const interval = setInterval(() => {
