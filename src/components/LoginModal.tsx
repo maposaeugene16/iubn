@@ -453,10 +453,10 @@ const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
                        onChange={(e) => setSignupData({...signupData, businessTier: e.target.value})}
                        required
                      >
-                       <option value="">Select your plan</option>
-                       <option value="free">Free Plan</option>
-                       <option value="paid">Premium Plan ($50/mo)</option>
-                      <option value="enterprise">Enterprise ($10K+)</option>
+                        <option value="">Select your plan</option>
+                        <option value="basic">Basic Plan (Free)</option>
+                        <option value="premium">Premium Plan ($50/mo)</option>
+                        <option value="enterprise">Enterprise ($10K+)</option>
                     </select>
                   </div>
                   
