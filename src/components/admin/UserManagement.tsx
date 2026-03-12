@@ -432,6 +432,36 @@ const UserManagement = () => {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={tierDialogOpen} onOpenChange={setTierDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change User Plan</DialogTitle>
+            <DialogDescription>
+              Update the plan for {selectedUser?.first_name} {selectedUser?.last_name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Select Plan</label>
+              <Select value={selectedTier} onValueChange={setSelectedTier}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="basic">Basic (Free)</SelectItem>
+                  <SelectItem value="premium">Premium ($20/mo)</SelectItem>
+                  <SelectItem value="enterprise">Enterprise ($50/mo)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setTierDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleTierChange} className="bg-gradient-primary text-primary-foreground">Update Plan</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={verificationDialogOpen} onOpenChange={setVerificationDialogOpen}>
         <DialogContent>
           <DialogHeader>
