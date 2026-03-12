@@ -49,9 +49,9 @@ const Hero = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                <Button 
+              <Button 
                   size="lg" 
-                  onClick={handleGetStarted}
+                  onClick={() => setShowLogin(true)}
                   className="bg-gradient-primary hover:opacity-90 text-white shadow-premium group transform hover:scale-105 transition-all duration-300 text-lg px-8 py-4"
                 >
                   Start Your Journey
