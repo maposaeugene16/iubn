@@ -1,18 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowRight, Play, Globe } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import heroImage from "@/assets/hero-main.jpg";
-import PremiumUpgradeModal from "./PremiumUpgradeModal";
+import LoginModal from "./LoginModal";
 import iubnLogo from "@/assets/iubn-logo-official.png";
 
 const Hero = () => {
-  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
   const [currentScreen, setCurrentScreen] = useState(0);
-
-  const handleGetStarted = () => {
-    document.querySelector('#courses')?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -36,7 +31,7 @@ const Hero = () => {
         ></div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-black/60"></div>
 
-        <div className="container mx-auto px-4 py-12 lg:py-20 relative z-10">
+        <div className="container mx-auto px-4 py-12 lg:py-20 relative z-10 flex items-center justify-center min-h-screen">
           <div className="max-w-6xl mx-auto">
             <div className="text-center space-y-8 lg:space-y-12">
               <div className="space-y-6">
@@ -54,9 +49,9 @@ const Hero = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                <Button 
+              <Button 
                   size="lg" 
-                  onClick={handleGetStarted}
+                  onClick={() => setShowLogin(true)}
                   className="bg-gradient-primary hover:opacity-90 text-white shadow-premium group transform hover:scale-105 transition-all duration-300 text-lg px-8 py-4"
                 >
                   Start Your Journey
@@ -127,7 +122,7 @@ const Hero = () => {
         />
       </div>
 
-      <PremiumUpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
+      <LoginModal open={showLogin} onOpenChange={setShowLogin} />
     </section>
   );
 };
